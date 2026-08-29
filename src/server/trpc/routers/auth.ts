@@ -14,7 +14,7 @@ import {
   clearStaffSession,
   clearDemoAdminSession,
 } from "@/server/auth/session";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 
 export const authRouter = router({
   isDemoMode: publicProcedure.query(() => isDemoMode()),
@@ -55,7 +55,6 @@ export const authRouter = router({
         email: z.string().email(),
         password: z.string().min(6),
         organizationName: z.string().min(1),
-        storeName: z.string().min(1).optional(),
       }),
     )
     .mutation(async ({ input }) => {
@@ -69,29 +68,25 @@ export const authRouter = router({
       const supabase = await createClient();
       if (!supabase) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-      const { data, error } = await supabase.auth.signUp({
-        email: input.email,
-        password: input.password,
-        options: { emailRedirectTo: `${appUrl}/admin/login` },
-      });
-      if (error || !data.user) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: error?.message ?? "Hindi magawa ang account",
-        });
-      }
-
-      if (data.user.identities && data.user.identities.length === 0) {
-        throw new TRPCError({
-          code: "CONFLICT",
-          message: "May account na sa email na 'to",
-        });
-      }
-
-      const { createServiceClient } = await import("@/lib/supabase/server");
       const service = createServiceClient();
       if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { data: created, error: createError } = await service.auth.admin.createUser({
+        email: input.email,
+        password: input.password,
+        email_confirm: true,
+      });
+      if (createError || !created.user) {
+        const duplicate =
+          createError?.message?.toLowerCase().includes("already") ||
+          createError?.status === 422;
+        throw new TRPCError({
+          code: duplicate ? "CONFLICT" : "BAD_REQUEST",
+          message: duplicate
+            ? "May account na sa email na 'to"
+            : (createError?.message ?? "Hindi magawa ang account"),
+        });
+      }
 
       const { data: org, error: orgError } = await service
         .from("organizations")
@@ -106,7 +101,7 @@ export const authRouter = router({
       }
 
       const { error: profileError } = await service.from("admin_profiles").insert({
-        id: data.user.id,
+        id: created.user.id,
         organization_id: org.id,
       });
       if (profileError) {
@@ -118,7 +113,7 @@ export const authRouter = router({
 
       const { error: storeError } = await service.from("stores").insert({
         organization_id: org.id,
-        name: input.storeName?.trim() || input.organizationName,
+        name: input.organizationName,
       });
       if (storeError) {
         throw new TRPCError({
@@ -127,10 +122,18 @@ export const authRouter = router({
         });
       }
 
-      return {
-        success: true as const,
-        needsEmailConfirmation: !data.session,
-      };
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: input.email,
+        password: input.password,
+      });
+      if (signInError) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: signInError.message,
+        });
+      }
+
+      return { success: true as const };
     }),
 
   adminLogout: publicProcedure.mutation(async () => {
