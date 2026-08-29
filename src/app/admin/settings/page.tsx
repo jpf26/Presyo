@@ -6,6 +6,7 @@ import { useSelectedStore } from "@/components/admin/StoreContext";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Switch } from "@/components/ui/Switch";
 import type { StoreRow } from "@/types/router";
 
 export default function AdminSettingsPage() {
@@ -62,25 +63,14 @@ export default function AdminSettingsPage() {
               Staff can change the quantity when they scan.
             </p>
           </div>
-          <button
-            role="switch"
-            aria-checked={currentStore?.sellRestockEnabled ?? false}
-            onClick={() =>
-              updateSettings.mutate({
-                storeId,
-                sellRestockEnabled: !currentStore?.sellRestockEnabled,
-              })
+          <Switch
+            checked={currentStore?.sellRestockEnabled ?? false}
+            onCheckedChange={(sellRestockEnabled) =>
+              updateSettings.mutate({ storeId, sellRestockEnabled })
             }
-            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-              currentStore?.sellRestockEnabled ? "bg-primary" : "border border-outline bg-surface-container-lowest"
-            }`}
-          >
-            <span
-              className={`absolute top-1 h-6 w-6 rounded-full bg-surface-container-lowest transition-transform ${
-                currentStore?.sellRestockEnabled ? "left-7" : "left-1"
-              }`}
-            />
-          </button>
+            disabled={!storeId || updateSettings.isPending}
+            aria-label="Count stocks"
+          />
         </div>
       </Card>
 

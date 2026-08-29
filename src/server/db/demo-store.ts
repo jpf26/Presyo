@@ -356,10 +356,11 @@ export const demoStore = {
       .map(({ pinHash: _, ...rest }) => rest);
   },
 
-  async isNamePinTaken(name: string, pin: string) {
+  async isNamePinTaken(name: string, pin: string, excludeId?: string) {
     await seedStaff();
     const key = name.toLowerCase();
     for (const s of staffMembers) {
+      if (excludeId && s.id === excludeId) continue;
       if (s.name.toLowerCase() === key && (await bcrypt.compare(pin, s.pinHash))) {
         return true;
       }
@@ -381,6 +382,36 @@ export const demoStore = {
       createdAt: now(),
     };
     staffMembers.push(staff);
+    const { pinHash: _, ...rest } = staff;
+    return { error: null, staff: rest };
+  },
+
+  async updateStaff(
+    orgId: string,
+    staffId: string,
+    data: { storeId?: string; name?: string; pin?: string },
+  ) {
+    await seedStaff();
+    const staff = staffMembers.find((s) => s.id === staffId);
+    if (!staff) return { error: "not_found" as const, staff: null };
+
+    const orgStoreIds = new Set(this.getStores(orgId).map((s) => s.id));
+    if (!orgStoreIds.has(staff.storeId)) {
+      return { error: "not_found" as const, staff: null };
+    }
+    if (data.storeId && !orgStoreIds.has(data.storeId)) {
+      return { error: "not_found" as const, staff: null };
+    }
+
+    const nextName = data.name ?? staff.name;
+    if (data.pin && (await this.isNamePinTaken(nextName, data.pin, staffId))) {
+      return { error: "duplicate" as const, staff: null };
+    }
+
+    if (data.name) staff.name = data.name;
+    if (data.storeId) staff.storeId = data.storeId;
+    if (data.pin) staff.pinHash = await bcrypt.hash(data.pin, 10);
+
     const { pinHash: _, ...rest } = staff;
     return { error: null, staff: rest };
   },

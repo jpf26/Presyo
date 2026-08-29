@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { Switch } from "@/components/ui/Switch";
 import { formatPHP } from "@/lib/format";
 import type { ItemRow } from "@/types/router";
 
@@ -135,13 +136,13 @@ export default function AdminItemsPage() {
               required={!form.useStoreOverride}
               disabled={form.useStoreOverride}
             />
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span>Different price at this store</span>
+              <Switch
                 checked={form.useStoreOverride}
-                onChange={(e) => setForm({ ...form, useStoreOverride: e.target.checked })}
+                onCheckedChange={(useStoreOverride) => setForm({ ...form, useStoreOverride })}
+                aria-label="Different price at this store"
               />
-              Different price at this store
             </label>
             {form.useStoreOverride && (
               <Input
@@ -166,31 +167,29 @@ export default function AdminItemsPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-outline-variant bg-surface-container-low">
             <tr>
-              <th className="px-4 py-2 font-label-md text-on-surface">Barcode</th>
               <th className="px-4 py-2 font-label-md text-on-surface">Name</th>
               <th className="px-4 py-2 font-label-md text-on-surface">Price</th>
               <th className="px-4 py-2 font-label-md text-on-surface">Qty</th>
-              <th className="px-4 py-2" />
+              <th className="px-2 py-2 w-14" />
             </tr>
           </thead>
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-neutral">
+                <td colSpan={4} className="px-3 py-8 text-center text-neutral">
                   Loading...
                 </td>
               </tr>
             )}
             {!isLoading && filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-neutral">
+                <td colSpan={4} className="px-3 py-8 text-center text-neutral">
                   {search ? "Nothing matched." : "No items yet. Add one to start."}
                 </td>
               </tr>
             )}
             {filtered.map((item: ItemRow) => (
               <tr key={item.id} className="border-b border-outline-variant hover:bg-hover">
-                <td className="px-4 py-2.5 font-data">{item.barcode}</td>
                 <td className="px-4 py-2.5">{item.name}</td>
                 <td className="px-4 py-2.5">
                   <span className="font-price-sm">
@@ -201,10 +200,15 @@ export default function AdminItemsPage() {
                   )}
                 </td>
                 <td className="px-4 py-2.5 font-data">{item.catalog?.quantity ?? "—"}</td>
-                <td className="px-4 py-2.5">
-                  <Button variant="ghost" className="h-8 px-2 text-sm" onClick={() => startEdit(item)}>
-                    Edit
-                  </Button>
+                <td className="px-1 py-1">
+                  <button
+                    type="button"
+                    className="flex h-touch-target w-touch-target items-center justify-center rounded-lg text-on-surface-variant hover:bg-hover"
+                    onClick={() => startEdit(item)}
+                    aria-label={`Edit ${item.name}`}
+                  >
+                    <Icon name="edit" size={20} />
+                  </button>
                 </td>
               </tr>
             ))}
