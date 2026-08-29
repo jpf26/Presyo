@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MerchantPrice
 
-## Getting Started
+A SaaS web app for Philippine merchants to manage item pricing via barcode, with a staff scanning interface that works offline.
 
-First, run the development server:
+**Stack:** Next.js · TypeScript · tRPC · Supabase · PWA · IndexedDB
+
+## Features
+
+- **Admin portal** — email/password login, multi-store management, item catalog, per-store price overrides, staff PIN management, sell/restock settings
+- **Staff scanner** — camera barcode scan, manual entry, name search, PHP currency display, optional quantity adjustments
+- **Offline support** — PWA service worker + IndexedDB catalog cache for lookup without internet
+- **Demo mode** — runs immediately without Supabase configuration
+
+## Quick Start (Demo Mode)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role  | Credentials                          |
+|-------|--------------------------------------|
+| Admin | `admin@demo.com` / `demo1234`        |
+| Staff | Select a store, PIN `1234`           |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Sample barcodes: `4800123456789`, `4800987654321`, `4800555666777`
 
-## Learn More
+## Production Setup (Supabase)
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a Supabase project
+2. Run `supabase/schema.sql` in the SQL editor
+3. Copy `.env.example` to `.env.local` and fill in:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Sign up via the admin portal (requires Supabase auth enabled)
 
-## Deploy on Vercel
+## Deploy to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push to GitHub
+2. Import in Vercel
+3. Add environment variables
+4. Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── admin/          # Admin dashboard, items, stores, staff, settings
+│   ├── staff/          # Staff PIN login + scan screen
+│   └── api/trpc/       # tRPC API handler
+├── components/         # UI components (Merchant Core design system)
+├── lib/offline/        # IndexedDB catalog cache (Dexie)
+└── server/             # tRPC routers, demo store, auth
+```
+
+## Design
+
+UI follows the **Merchant Core** design system from the reference mocks:
+- Trust Blue primary (`#2563EB`)
+- Hanken Grotesk headlines + Inter body
+- Mobile-first, 48px touch targets
+- Tonal surface layers with subtle borders
+
+## Offline Behavior
+
+- **Tier 1 (implemented):** Catalog synced to IndexedDB when online; staff can scan/search offline using last sync
+- **Tier 2 (deferred):** Offline quantity write queue with conflict resolution
+
+## License
+
+Private — all rights reserved.
