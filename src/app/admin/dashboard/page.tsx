@@ -19,27 +19,27 @@ export default function AdminDashboardPage() {
     <div className="space-y-4 pb-20 md:pb-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-headline text-xl font-extrabold">{currentStore?.name ?? "Piliin ang tindahan"}</h1>
-          <p className="text-sm text-secondary">
-            <span className="font-semibold text-on-surface">{items.length}</span> items
+          <h1 className="font-headline text-xl">{currentStore?.name ?? "Piliin ang tindahan"}</h1>
+          <p className="text-sm text-neutral">
+            <span className="font-medium text-on-surface">{items.length}</span> items
             <span className="mx-1.5 text-outline-variant">·</span>
-            <span className="font-semibold text-on-surface">{stores.length}</span> stores
+            <span className="font-medium text-on-surface">{stores.length}</span> stores
             <span className="mx-1.5 text-outline-variant">·</span>
-            <span className="font-semibold text-on-surface">{staff.length}</span> staff
+            <span className="font-medium text-on-surface">{staff.length}</span> staff
           </p>
         </div>
-        <Link href="/admin/items" className="text-sm font-semibold text-primary hover:underline">
+        <Link href="/admin/items" className="text-sm font-medium text-primary hover:underline">
           Tingnan lahat
         </Link>
       </div>
 
       <Card className="p-0">
-        <ul className="divide-y divide-outline-variant/30">
+        <ul className="divide-y divide-outline-variant">
           {items.slice(0, 8).map((item: ItemRow) => (
-            <li key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+            <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-hover">
               <div className="min-w-0">
-                <p className="truncate font-medium">{item.name}</p>
-                <p className="text-xs text-secondary">{item.barcode}</p>
+                <p className="truncate">{item.name}</p>
+                <p className="font-data text-on-surface-variant">{item.barcode}</p>
               </div>
               <p className="font-price-sm shrink-0">
                 {formatPHP(item.catalog?.price ?? item.basePrice)}
@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
             </li>
           ))}
           {items.length === 0 && (
-            <li className="px-3 py-8 text-center text-secondary">Wala pang items. Magdagdag na.</li>
+            <li className="px-3 py-8 text-center text-neutral">Wala pang items. Magdagdag na.</li>
           )}
         </ul>
       </Card>

@@ -8,13 +8,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-primary-container text-on-primary hover:bg-primary-container/90 active:bg-primary-container/80",
-  secondary:
-    "bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low",
-  ghost: "text-primary hover:bg-surface-container-high",
-  danger: "bg-error text-on-primary hover:bg-error/90",
-  success: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
+  primary: "bg-primary text-on-primary hover:bg-primary-700",
+  secondary: "border border-outline bg-surface-container-lowest text-on-surface hover:bg-hover",
+  ghost: "text-secondary hover:bg-hover",
+  danger: "bg-error text-white hover:bg-error/90",
+  success: "bg-accent text-on-accent hover:bg-accent/90",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -22,7 +20,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     <button
       ref={ref}
       className={cn(
-        "inline-flex min-h-touch-target items-center justify-center gap-2 rounded-xl px-4 font-semibold text-sm transition-colors disabled:opacity-50",
+        "inline-flex min-h-touch-target items-center justify-center gap-2 rounded-lg px-4 font-medium text-sm transition-colors disabled:opacity-50",
         variants[variant],
         className,
       )}

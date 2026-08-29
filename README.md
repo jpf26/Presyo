@@ -64,11 +64,9 @@ src/
 
 ## Design
 
-UI follows the **Presyo** brand:
-- Muted burgundy primary (`#7A3B3B`), ivory and warm charcoal
-- Sage accent only for prices and success
-- Nunito throughout, filled icons, compact screens
-- Taglish copy; price is always the hero
+UI follows **Parchment & Espresso** (see `.cursor/rules/design.mdc`):
+- Amber CTAs (`#D97706`), parchment background, espresso text
+- Clay borders, white cards, Hanken Grotesk + JetBrains Mono for data
 
 ## Offline Behavior
 

@@ -21,14 +21,13 @@ export default function AdminLoginPage() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6">
+      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <Logo stacked />
-          <p className="text-sm text-on-surface-variant">Presyo, agad.</p>
         </div>
 
         {isDemo && (
-          <div className="rounded-xl bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
+          <div className="rounded-lg bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
             Demo: <strong>admin@demo.com</strong> / <strong>demo1234</strong>
           </div>
         )}
@@ -41,7 +40,7 @@ export default function AdminLoginPage() {
           }}
         >
           <div>
-            <label className="mb-1 block text-sm font-semibold" htmlFor="email">
+            <label className="mb-1 block font-label-md text-on-surface" htmlFor="email">
               Email
             </label>
             <div className="relative">
@@ -59,7 +58,7 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-semibold" htmlFor="password">
+            <label className="mb-1 block font-label-md text-on-surface" htmlFor="password">
               Password
             </label>
             <div className="relative">
@@ -88,13 +87,13 @@ export default function AdminLoginPage() {
         <div className="flex flex-col items-center gap-1.5 border-t border-outline-variant/40 pt-3 text-sm text-on-surface-variant">
           <p className="text-center">
             Wala pang account?{" "}
-            <Link href="/admin/signup" className="font-semibold text-primary hover:underline">
+            <Link href="/admin/signup" className="font-medium text-primary hover:underline">
               Mag-sign up
             </Link>
           </p>
           <p className="text-center">
             Staff?{" "}
-            <Link href="/staff/login" className="font-semibold text-primary hover:underline">
+            <Link href="/staff/login" className="font-medium text-primary hover:underline">
               Dito mag-login
             </Link>
           </p>

@@ -34,13 +34,13 @@ export default function StaffLoginPage() {
         </div>
 
         {isDemo && (
-          <div className="rounded-xl bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
+          <div className="rounded-lg bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
             Demo PIN: <strong>1234</strong>
           </div>
         )}
 
         <select
-          className="min-h-touch-target w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3"
+          className="min-h-touch-target w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3"
           value={storeId}
           onChange={(e) => setStoreId(e.target.value)}
         >
@@ -55,7 +55,7 @@ export default function StaffLoginPage() {
             <div
               key={i}
               className={`h-3.5 w-3.5 rounded-full border-2 transition-colors ${
-                pin.length > i ? "border-primary-container bg-primary-container" : "border-outline-variant"
+                pin.length > i ? "border-primary bg-primary" : "border-outline"
               }`}
             />
           ))}
@@ -69,7 +69,7 @@ export default function StaffLoginPage() {
               <button
                 key={key}
                 type="button"
-                className="flex h-14 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest text-xl font-bold active:bg-surface-container"
+                className="flex h-14 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-xl font-bold active:bg-hover"
                 onClick={() => (key === "del" ? setPin((p) => p.slice(0, -1)) : handlePin(key))}
               >
                 {key === "del" ? <Icon name="backspace" size={22} /> : key}
@@ -88,9 +88,9 @@ export default function StaffLoginPage() {
           Pasok
         </Button>
 
-        <p className="text-center text-sm text-secondary">
+        <p className="text-center text-sm text-neutral">
           Admin?{" "}
-          <Link href="/admin/login" className="font-semibold text-primary hover:underline">
+          <Link href="/admin/login" className="font-medium text-secondary hover:underline">
             Dito mag-login
           </Link>
         </p>

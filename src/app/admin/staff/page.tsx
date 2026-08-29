@@ -28,7 +28,7 @@ export default function AdminStaffPage() {
   return (
     <div className="space-y-3 pb-20 md:pb-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-headline text-xl font-extrabold">Staff</h1>
+        <h1 className="font-headline text-xl">Staff</h1>
         <Button onClick={() => setShowForm(true)}>
           <Icon name="add" size={18} /> Magdagdag
         </Button>
@@ -44,7 +44,7 @@ export default function AdminStaffPage() {
             }}
           >
             <select
-              className="min-h-touch-target w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3"
+              className="min-h-touch-target w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3"
               value={form.storeId}
               onChange={(e) => setForm({ ...form, storeId: e.target.value })}
               required
@@ -80,22 +80,22 @@ export default function AdminStaffPage() {
 
       <Card className="overflow-hidden p-0">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-outline-variant/30 bg-surface-container-low">
+          <thead className="border-b border-outline-variant bg-surface-container-low">
             <tr>
-              <th className="px-3 py-2 font-semibold">Name</th>
-              <th className="px-3 py-2 font-semibold">Store</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Name</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Store</th>
             </tr>
           </thead>
           <tbody>
             {staff.map((s: StaffRow) => (
-              <tr key={s.id} className="border-b border-outline-variant/20">
-                <td className="px-3 py-2.5">{s.name}</td>
-                <td className="px-3 py-2.5 text-secondary">{storeName(s.storeId)}</td>
+              <tr key={s.id} className="border-b border-outline-variant hover:bg-hover">
+                <td className="px-4 py-2.5">{s.name}</td>
+                <td className="px-4 py-2.5 text-on-surface-variant">{storeName(s.storeId)}</td>
               </tr>
             ))}
             {staff.length === 0 && (
               <tr>
-                <td colSpan={2} className="px-3 py-8 text-center text-secondary">
+                <td colSpan={2} className="px-3 py-8 text-center text-neutral">
                   Wala pang staff.
                 </td>
               </tr>

@@ -36,7 +36,7 @@ export default function AdminStoresPage() {
   return (
     <div className="space-y-3 pb-20 md:pb-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-headline text-xl font-extrabold">Stores</h1>
+        <h1 className="font-headline text-xl">Stores</h1>
         <Button onClick={() => setShowForm(true)}>
           <Icon name="add" size={18} /> Magdagdag
         </Button>
@@ -67,7 +67,7 @@ export default function AdminStoresPage() {
         {stores.map((store: StoreRow) => (
           <Card key={store.id}>
             <h2 className="font-headline text-base font-bold">{store.name}</h2>
-            {store.address && <p className="mt-0.5 text-sm text-secondary">{store.address}</p>}
+            {store.address && <p className="mt-0.5 text-sm text-neutral">{store.address}</p>}
             <p className="mt-2 text-sm text-on-surface-variant">
               Stocks:{" "}
               <span className="font-semibold text-on-surface">
@@ -83,9 +83,9 @@ export default function AdminStoresPage() {
           <h2 className="font-headline mb-1 text-base font-bold">Kopyahin ang presyo</h2>
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="mb-1 block text-xs font-medium">Mula</label>
+              <label className="mb-1 block font-label-sm text-on-surface">Mula</label>
               <select
-                className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2"
+                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyFrom}
                 onChange={(e) => setCopyFrom(e.target.value)}
               >
@@ -96,9 +96,9 @@ export default function AdminStoresPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Papunta</label>
+              <label className="mb-1 block font-label-sm text-on-surface">Papunta</label>
               <select
-                className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3 py-2"
+                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyTo}
                 onChange={(e) => setCopyTo(e.target.value)}
               >

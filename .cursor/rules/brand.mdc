@@ -17,29 +17,11 @@ Presyo is the fast, no-fuss way for merchants to put prices on things and for st
 - Instructional copy should read like a helpful coworker, not a manual: "I-scan ang barcode" over "Please proceed to scan the barcode."
 - Never over-explain. If a screen needs a paragraph to describe it, the screen is too complicated — simplify the UI instead of writing more copy.
 
-## Visual Identity
-
-### Color
-- **Primary color**: muted burgundy (`#7A3B3B` as a reference point) — carries the warmth and urgency of a price tag without the "clearance rack" feel of orange. Reads as considered and editorial rather than promotional. Avoid corporate blue — too generic/enterprise.
-- **Secondary/neutral palette**: warm charcoal (near-black, not pure `#000`) and soft ivory (warm off-white, not stark `#FFF`) — low-saturation, restrained, fits a sophisticated retail tool rather than a loud dashboard-heavy SaaS.
-- **Accent**: a single muted accent — sage green or muted gold — reserved specifically for price/success states: confirmed prices, successful scans, stock confirmations. Keep it exclusive to those moments so it retains meaning. Avoid bright/saturated versions of either; keep the whole palette low-key and deliberate.
-
-### Typography
-- A rounded, highly legible sans-serif for UI text — needs to be readable at a glance on a phone screen in a busy store, often in bad lighting.
-- Prices should always be visually dominant on the item card — largest text on screen, bold weight. The price *is* the product; the UI should treat it that way.
-
-### Iconography & Imagery
-- Simple, solid-fill icons (not thin outline icons) — easier to see quickly on small screens, more tactile/retail-appropriate.
-- No stock photography of generic "business people." If imagery is used (e.g., empty states, onboarding), favor simple retail-life illustrations — a shopfront, a barcode tag, a small stall — over corporate SaaS visuals.
-
 ## UI Principles (brand → product)
 - **One job per screen.** The staff scan screen does one thing — show the price. Resist adding secondary actions that dilute it.
 - **Price is always the hero.** On any item card, the price should be the largest, boldest element — never smaller or less prominent than the item name.
 - **Compact over spacious.** This is a tool used quickly, often one-handed, sometimes mid-transaction. Favor information density and speed over generous whitespace.
 - **Instant feedback.** Every scan, search, or confirm action should give immediate visual confirmation (a flash, a checkmark, a color change) — no ambiguity about whether an action registered, especially since it may be used in noisy, busy environments.
 - **Never punish offline use.** Offline mode should look and feel like a normal, fully-supported state — not a degraded "error" mode. A small, calm indicator (not a red banner) is enough.
-
-## Tagline direction (optional, for later)
-Something short that reinforces the "instant answer" promise — e.g., *"Presyo, agad."* ("Price, instantly.") Keep any tagline under 4 words; the name already does most of the work.
 
 ---

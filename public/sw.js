@@ -1,4 +1,4 @@
-const CACHE_NAME = "presyo-v2";
+const CACHE_NAME = "presyo-v4";
 const STATIC_ASSETS = ["/", "/manifest.json", "/staff/scan", "/staff/login"];
 
 self.addEventListener("install", (event) => {

@@ -17,14 +17,14 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-3 pb-20 md:pb-4">
-      <h1 className="font-headline text-xl font-extrabold">Settings</h1>
-      <p className="text-sm text-secondary">{currentStore?.name}</p>
+      <h1 className="font-headline text-xl">Settings</h1>
+      <p className="text-sm text-neutral">{currentStore?.name}</p>
 
       <Card>
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-headline font-bold">Bilangin ang stocks</h2>
-            <p className="mt-0.5 text-sm text-secondary">
+            <p className="mt-0.5 text-sm text-neutral">
               Pwede baguhin ng staff ang dami pag nag-scan.
             </p>
           </div>
@@ -38,7 +38,7 @@ export default function AdminSettingsPage() {
               })
             }
             className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${
-              currentStore?.sellRestockEnabled ? "bg-primary-container" : "bg-outline-variant"
+              currentStore?.sellRestockEnabled ? "bg-primary" : "border border-outline bg-surface-container-lowest"
             }`}
           >
             <span

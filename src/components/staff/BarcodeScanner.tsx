@@ -54,7 +54,7 @@ export function BarcodeScanner({
   }, [active]);
 
   return (
-    <div className="relative aspect-[16/10] max-h-56 w-full overflow-hidden rounded-xl border border-outline-variant bg-inverse-surface">
+    <div className="relative aspect-[16/10] max-h-56 w-full overflow-hidden rounded-2xl border border-outline-variant bg-inverse-surface">
       <video
         ref={videoRef}
         className={cn("h-full w-full object-cover", error && "opacity-30")}
@@ -63,12 +63,12 @@ export function BarcodeScanner({
       />
       {!error && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="relative h-[55%] w-[72%] rounded-lg border-2 border-primary-container/70">
+          <div className="relative h-[55%] w-[72%] rounded-lg border-2 border-primary/80">
             <div className="absolute -left-[2px] -top-[2px] h-4 w-4 rounded-tl-lg border-l-4 border-t-4 border-primary" />
             <div className="absolute -right-[2px] -top-[2px] h-4 w-4 rounded-tr-lg border-r-4 border-t-4 border-primary" />
             <div className="absolute -bottom-[2px] -left-[2px] h-4 w-4 rounded-bl-lg border-b-4 border-l-4 border-primary" />
             <div className="absolute -bottom-[2px] -right-[2px] h-4 w-4 rounded-br-lg border-b-4 border-r-4 border-primary" />
-            <div className="scan-line absolute left-0 top-0 h-[2px] w-full bg-primary-container shadow-[0_0_8px_2px_rgba(122,59,59,0.4)]" />
+            <div className="scan-line absolute left-0 top-0 h-[2px] w-full bg-primary shadow-[0_0_8px_2px_rgba(217,119,6,0.45)]" />
           </div>
         </div>
       )}

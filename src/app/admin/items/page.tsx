@@ -107,7 +107,7 @@ export default function AdminItemsPage() {
   return (
     <div className="space-y-3 pb-20 md:pb-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-headline text-xl font-extrabold">Items</h1>
+        <h1 className="font-headline text-xl">Items</h1>
         <Button onClick={() => { resetForm(); setShowForm(true); }}>
           <Icon name="add" size={18} /> Magdagdag
         </Button>
@@ -187,44 +187,44 @@ export default function AdminItemsPage() {
 
       <Card className="overflow-hidden p-0">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-outline-variant/30 bg-surface-container-low">
+          <thead className="border-b border-outline-variant bg-surface-container-low">
             <tr>
-              <th className="px-3 py-2 font-semibold">Barcode</th>
-              <th className="px-3 py-2 font-semibold">Name</th>
-              <th className="px-3 py-2 font-semibold">Presyo</th>
-              <th className="px-3 py-2 font-semibold">Qty</th>
-              <th className="px-3 py-2" />
+              <th className="px-4 py-2 font-label-md text-on-surface">Barcode</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Name</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Presyo</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Qty</th>
+              <th className="px-4 py-2" />
             </tr>
           </thead>
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-secondary">
+                <td colSpan={5} className="px-3 py-8 text-center text-neutral">
                   Sandali...
                 </td>
               </tr>
             )}
             {!isLoading && filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-secondary">
+                <td colSpan={5} className="px-3 py-8 text-center text-neutral">
                   {search ? "Walang nahanap." : "Wala pang items. Magdagdag na."}
                 </td>
               </tr>
             )}
             {filtered.map((item: ItemRow) => (
-              <tr key={item.id} className="border-b border-outline-variant/20 hover:bg-surface-container-low/50">
-                <td className="px-3 py-2.5 font-mono text-xs">{item.barcode}</td>
-                <td className="px-3 py-2.5">{item.name}</td>
-                <td className="px-3 py-2.5">
+              <tr key={item.id} className="border-b border-outline-variant hover:bg-hover">
+                <td className="px-4 py-2.5 font-data">{item.barcode}</td>
+                <td className="px-4 py-2.5">{item.name}</td>
+                <td className="px-4 py-2.5">
                   <span className="font-price-sm">
                     {formatPHP(item.catalog?.price ?? item.basePrice)}
                   </span>
                   {item.catalog?.hasOverride && (
-                    <span className="ml-1.5 text-xs text-on-surface-variant">dito</span>
+                    <span className="ml-1.5 font-label-sm text-on-surface-variant">dito</span>
                   )}
                 </td>
-                <td className="px-3 py-2.5">{item.catalog?.quantity ?? "—"}</td>
-                <td className="px-3 py-2.5">
+                <td className="px-4 py-2.5 font-data">{item.catalog?.quantity ?? "—"}</td>
+                <td className="px-4 py-2.5">
                   <Button variant="ghost" className="h-8 px-2 text-sm" onClick={() => startEdit(item)}>
                     Edit
                   </Button>

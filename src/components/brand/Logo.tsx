@@ -18,11 +18,11 @@ export function Logo({
         className,
       )}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
         <Icon name="sell" size={22} />
       </span>
       {!markOnly && (
-        <span className="font-headline text-xl font-extrabold tracking-tight text-on-surface">
+        <span className="font-headline text-xl tracking-tight text-on-surface">
           Presyo
         </span>
       )}

@@ -137,7 +137,7 @@ export default function StaffScanPage() {
   if (isLoading || !session || session.type !== "staff") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-secondary">Sandali...</p>
+        <p className="text-neutral">Sandali...</p>
       </div>
     );
   }
@@ -149,7 +149,7 @@ export default function StaffScanPage() {
       <header className="sticky top-0 z-50 flex h-touch-target items-center justify-between border-b border-outline-variant bg-surface px-3 pt-safe">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-on-surface">{session.storeName}</p>
-          <p className="truncate text-xs text-secondary">{session.staffName}</p>
+          <p className="truncate text-xs text-neutral">{session.staffName}</p>
         </div>
         <div className="flex items-center gap-1.5">
           {!online && (
@@ -212,11 +212,11 @@ export default function StaffScanPage() {
             </button>
           )}
           {searchResults.length > 0 && (
-            <ul className="absolute z-20 mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-lowest">
+            <ul className="elevated absolute z-20 mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest">
               {searchResults.map((r) => (
                 <li key={r.id}>
                   <button
-                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-surface-container-low"
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-hover"
                     onClick={() => {
                       showItem(r);
                       setNameQuery("");
@@ -225,7 +225,7 @@ export default function StaffScanPage() {
                   >
                     <span>
                       <p className="font-medium">{r.name}</p>
-                      <p className="text-xs text-secondary">{r.barcode}</p>
+                      <p className="font-data text-on-surface-variant">{r.barcode}</p>
                     </span>
                     <span className="font-price-sm shrink-0">{formatPHP(r.price)}</span>
                   </button>
