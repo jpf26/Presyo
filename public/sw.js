@@ -1,5 +1,5 @@
-const CACHE_NAME = "presyo-v4";
-const STATIC_ASSETS = ["/", "/manifest.json", "/staff/scan", "/staff/login"];
+const CACHE_NAME = "presyo-v5";
+const STATIC_ASSETS = ["/", "/manifest.json", "/staff/scan", "/staff/login", "/zxing_reader.wasm"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

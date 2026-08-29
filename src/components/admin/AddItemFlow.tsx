@@ -79,7 +79,7 @@ export function AddItemFlow({
       </header>
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-        <BarcodeScanner onScan={handleBarcode} active={!barcode} className="max-h-72" />
+        <BarcodeScanner onScan={handleBarcode} active={!barcode} className="min-h-[56dvh] flex-1" />
 
         <form
           className="flex gap-2"

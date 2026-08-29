@@ -168,7 +168,7 @@ export default function StaffScanPage() {
       </header>
 
       <main className="flex flex-1 flex-col gap-3 p-3">
-        <BarcodeScanner onScan={lookup} />
+        <BarcodeScanner onScan={lookup} className="min-h-[52dvh] flex-1" />
 
         <ItemCard
           key={flashKey}
