@@ -16,51 +16,38 @@ export default function AdminDashboardPage() {
   const currentStore = stores.find((s: StoreRow) => s.id === storeId);
 
   return (
-    <div className="space-y-6 pb-20 md:pb-6">
-      <div>
-        <h1 className="font-headline text-2xl font-semibold">Dashboard</h1>
-        <p className="text-secondary">{currentStore?.name ?? "Select a store"}</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <p className="text-sm text-secondary">Total Items</p>
-          <p className="font-numeric-xl text-3xl">{items.length}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-secondary">Stores</p>
-          <p className="font-numeric-xl text-3xl">{stores.length}</p>
-        </Card>
-        <Card>
-          <p className="text-sm text-secondary">Staff</p>
-          <p className="font-numeric-xl text-3xl">{staff.length}</p>
-        </Card>
-      </div>
-
-      <Card>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-headline text-lg font-semibold">Recent Items</h2>
-          <Link href="/admin/items" className="text-sm text-primary-container hover:underline">
-            View all
-          </Link>
+    <div className="space-y-4 pb-20 md:pb-4">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h1 className="font-headline text-xl font-extrabold">{currentStore?.name ?? "Piliin ang tindahan"}</h1>
+          <p className="text-sm text-secondary">
+            <span className="font-semibold text-on-surface">{items.length}</span> items
+            <span className="mx-1.5 text-outline-variant">·</span>
+            <span className="font-semibold text-on-surface">{stores.length}</span> stores
+            <span className="mx-1.5 text-outline-variant">·</span>
+            <span className="font-semibold text-on-surface">{staff.length}</span> staff
+          </p>
         </div>
+        <Link href="/admin/items" className="text-sm font-semibold text-primary hover:underline">
+          Tingnan lahat
+        </Link>
+      </div>
+
+      <Card className="p-0">
         <ul className="divide-y divide-outline-variant/30">
-          {items.slice(0, 5).map((item: ItemRow) => (
-            <li key={item.id} className="flex items-center justify-between py-3">
-              <div>
-                <p className="font-medium">{item.name}</p>
-                <p className="text-sm text-secondary">{item.barcode}</p>
+          {items.slice(0, 8).map((item: ItemRow) => (
+            <li key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{item.name}</p>
+                <p className="text-xs text-secondary">{item.barcode}</p>
               </div>
-              <p className="font-semibold">
+              <p className="font-price-sm shrink-0">
                 {formatPHP(item.catalog?.price ?? item.basePrice)}
-                {item.catalog?.hasOverride && (
-                  <span className="ml-1 text-xs text-amber-600">override</span>
-                )}
               </p>
             </li>
           ))}
           {items.length === 0 && (
-            <li className="py-6 text-center text-secondary">No items yet. Add your first item.</li>
+            <li className="px-3 py-8 text-center text-secondary">Wala pang items. Magdagdag na.</li>
           )}
         </ul>
       </Card>

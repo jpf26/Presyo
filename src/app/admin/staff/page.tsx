@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc/provider";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
 import type { StaffRow, StoreRow } from "@/types/router";
 
 export default function AdminStaffPage() {
@@ -25,34 +26,36 @@ export default function AdminStaffPage() {
   const storeName = (id: string) => stores.find((s: StoreRow) => s.id === id)?.name ?? id;
 
   return (
-    <div className="space-y-6 pb-20 md:pb-6">
+    <div className="space-y-3 pb-20 md:pb-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-headline text-2xl font-semibold">Staff</h1>
-        <Button onClick={() => setShowForm(true)}>Add Staff</Button>
+        <h1 className="font-headline text-xl font-extrabold">Staff</h1>
+        <Button onClick={() => setShowForm(true)}>
+          <Icon name="add" size={18} /> Magdagdag
+        </Button>
       </div>
 
       {showForm && (
         <Card>
           <form
-            className="space-y-3"
+            className="space-y-2.5"
             onSubmit={(e) => {
               e.preventDefault();
               createStaff.mutate(form);
             }}
           >
             <select
-              className="min-h-touch-target w-full rounded-lg border border-outline-variant px-3"
+              className="min-h-touch-target w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-3"
               value={form.storeId}
               onChange={(e) => setForm({ ...form, storeId: e.target.value })}
               required
             >
-              <option value="">Select store</option>
+              <option value="">Piliin ang tindahan</option>
               {stores.map((s: StoreRow) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
             <Input
-              placeholder="Staff name"
+              placeholder="Pangalan"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
@@ -66,7 +69,7 @@ export default function AdminStaffPage() {
               required
             />
             <div className="flex gap-2">
-              <Button type="submit">Create</Button>
+              <Button type="submit">Idagdag</Button>
               <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
@@ -79,21 +82,21 @@ export default function AdminStaffPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-outline-variant/30 bg-surface-container-low">
             <tr>
-              <th className="px-4 py-3 font-semibold">Name</th>
-              <th className="px-4 py-3 font-semibold">Store</th>
+              <th className="px-3 py-2 font-semibold">Name</th>
+              <th className="px-3 py-2 font-semibold">Store</th>
             </tr>
           </thead>
           <tbody>
             {staff.map((s: StaffRow) => (
               <tr key={s.id} className="border-b border-outline-variant/20">
-                <td className="px-4 py-4">{s.name}</td>
-                <td className="px-4 py-4 text-secondary">{storeName(s.storeId)}</td>
+                <td className="px-3 py-2.5">{s.name}</td>
+                <td className="px-3 py-2.5 text-secondary">{storeName(s.storeId)}</td>
               </tr>
             ))}
             {staff.length === 0 && (
               <tr>
-                <td colSpan={2} className="px-4 py-8 text-center text-secondary">
-                  No staff yet.
+                <td colSpan={2} className="px-3 py-8 text-center text-secondary">
+                  Wala pang staff.
                 </td>
               </tr>
             )}

@@ -1,39 +1,42 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #f8f9ff;
-  --color-foreground: #0b1c30;
-  --color-surface: #f8f9ff;
-  --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #eff4ff;
-  --color-surface-container: #e5eeff;
-  --color-surface-container-high: #dce9ff;
-  --color-surface-container-highest: #d3e4fe;
-  --color-on-surface: #0b1c30;
-  --color-on-surface-variant: #434655;
-  --color-inverse-surface: #213145;
-  --color-outline: #737686;
-  --color-outline-variant: #c3c6d7;
-  --color-primary: #004ac6;
-  --color-primary-container: #2563eb;
+  --color-background: #faf6f1;
+  --color-foreground: #2a221c;
+  --color-surface: #faf6f1;
+  --color-surface-container-lowest: #fffcf8;
+  --color-surface-container-low: #f3ebe3;
+  --color-surface-container: #ede4da;
+  --color-surface-container-high: #e6dbd0;
+  --color-surface-container-highest: #dfd2c5;
+  --color-on-surface: #2a221c;
+  --color-on-surface-variant: #6a5d54;
+  --color-inverse-surface: #3a3029;
+  --color-outline: #85786e;
+  --color-outline-variant: #d3c6ba;
+  --color-primary: #b83d12;
+  --color-primary-container: #e85a1f;
   --color-on-primary: #ffffff;
-  --color-on-primary-container: #eeefff;
-  --color-secondary: #565e74;
-  --color-secondary-container: #dae2fd;
-  --color-on-secondary-container: #5c647a;
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-on-primary-container: #fff7ed;
+  --color-secondary: #6a5d54;
+  --color-secondary-container: #f3e8dc;
+  --color-on-secondary-container: #5c4f45;
+  --color-accent: #1b7a3d;
+  --color-accent-container: #d8f3e2;
+  --color-on-accent: #ffffff;
+  --color-error: #b42318;
+  --color-error-container: #fde8e4;
+  --color-on-error-container: #7a150e;
 
-  --font-headline: var(--font-hanken);
-  --font-body: var(--font-inter);
+  --font-headline: var(--font-nunito);
+  --font-body: var(--font-nunito);
 
   --spacing-touch-target: 48px;
 }
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-[family-name:var(--font-inter)] antialiased;
+    @apply bg-background text-foreground font-[family-name:var(--font-nunito)] antialiased;
   }
 }
 
@@ -48,14 +51,22 @@
     width: 48px;
   }
   .font-headline {
-    font-family: var(--font-hanken), sans-serif;
+    font-family: var(--font-nunito), ui-rounded, sans-serif;
   }
-  .font-numeric-xl {
-    font-family: var(--font-inter), sans-serif;
-    font-size: 40px;
-    line-height: 48px;
-    font-weight: 700;
+  .font-price {
+    font-family: var(--font-nunito), ui-rounded, sans-serif;
+    font-size: 2.75rem;
+    line-height: 1;
+    font-weight: 800;
     letter-spacing: -0.03em;
+    color: var(--color-accent);
+  }
+  .font-price-sm {
+    font-family: var(--font-nunito), ui-rounded, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    font-weight: 800;
+    color: var(--color-accent);
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
@@ -72,14 +83,29 @@
   100% { transform: translateY(200px); opacity: 0; }
 }
 
+@keyframes found-flash {
+  0% {
+    background-color: var(--color-accent-container);
+  }
+  100% {
+    background-color: var(--color-surface-container-lowest);
+  }
+}
+
 .scan-line {
   animation: scan 2.5s infinite linear;
 }
 
-.material-symbols-outlined {
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+.found-flash {
+  animation: found-flash 0.65s ease-out;
 }
 
-.material-symbols-outlined.filled {
+.material-symbols-outlined {
   font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  user-select: none;
+  font-size: 1.25rem;
 }

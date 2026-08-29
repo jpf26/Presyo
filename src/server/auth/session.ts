@@ -38,18 +38,20 @@ export async function getSession(): Promise<Session | null> {
 
     const {
       data: { user },
-    } = await withTimeout(supabase.auth.getUser(), 8_000);
+    } = await withTimeout(Promise.resolve(supabase.auth.getUser()), 8_000);
     if (!user) return null;
 
     const service = createServiceClient();
     if (!service) return null;
 
     const { data: profile } = await withTimeout(
-      service
-        .from("admin_profiles")
-        .select("organization_id")
-        .eq("id", user.id)
-        .single(),
+      Promise.resolve(
+        service
+          .from("admin_profiles")
+          .select("organization_id")
+          .eq("id", user.id)
+          .single(),
+      ) as Promise<{ data: { organization_id: string } | null }>,
       8_000,
     );
 
@@ -66,13 +68,20 @@ export async function getSession(): Promise<Session | null> {
   }
 }
 
-function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
-  return Promise.race([
-    Promise.resolve(promise),
-    new Promise<T>((_, reject) => {
-      setTimeout(() => reject(new Error("Timed out")), ms);
-    }),
-  ]);
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Timed out")), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err: unknown) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
 }
 
 export async function setStaffSession(session: StaffSession) {

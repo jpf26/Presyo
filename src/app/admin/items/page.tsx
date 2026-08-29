@@ -6,9 +6,9 @@ import { useSelectedStore } from "@/components/admin/StoreContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
+import { Icon } from "@/components/ui/Icon";
 import { formatPHP } from "@/lib/format";
 import type { ItemRow } from "@/types/router";
-import { Search, Plus, X } from "lucide-react";
 
 export default function AdminItemsPage() {
   const { storeId } = useSelectedStore();
@@ -36,7 +36,7 @@ export default function AdminItemsPage() {
     },
     onError: (err) => {
       if (err.data?.code === "CONFLICT") {
-        alert("This barcode already exists. Edit the existing item instead.");
+        alert("Naka-lista na ang barcode na 'to. I-edit na lang.");
       }
     },
   });
@@ -105,18 +105,18 @@ export default function AdminItemsPage() {
   }
 
   return (
-    <div className="space-y-4 pb-20 md:pb-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-headline text-2xl font-semibold">Items</h1>
+    <div className="space-y-3 pb-20 md:pb-4">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-headline text-xl font-extrabold">Items</h1>
         <Button onClick={() => { resetForm(); setShowForm(true); }}>
-          <Plus className="h-4 w-4" /> Add Item
+          <Icon name="add" size={18} /> Magdagdag
         </Button>
       </div>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+        <Icon name="search" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
         <Input
-          placeholder="Search by name or barcode..."
+          placeholder="Hanapin..."
           className="pl-10"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -126,15 +126,15 @@ export default function AdminItemsPage() {
             className="absolute right-3 top-1/2 -translate-y-1/2 text-outline"
             onClick={() => setSearch("")}
           >
-            <X className="h-4 w-4" />
+            <Icon name="close" size={16} />
           </button>
         )}
       </div>
 
       {showForm && (
         <Card>
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <h2 className="font-headline font-semibold">{editId ? "Edit Item" : "Add Item"}</h2>
+          <form onSubmit={handleSubmit} className="space-y-2.5">
+            <h2 className="font-headline font-bold">{editId ? "I-edit" : "Bagong item"}</h2>
             {!editId && (
               <Input
                 placeholder="Barcode"
@@ -144,7 +144,7 @@ export default function AdminItemsPage() {
               />
             )}
             <Input
-              placeholder="Item name"
+              placeholder="Pangalan"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
@@ -152,7 +152,7 @@ export default function AdminItemsPage() {
             <Input
               type="number"
               step="0.01"
-              placeholder="Default price (₱)"
+              placeholder="Presyo (₱)"
               value={form.basePrice}
               onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
               required={!form.useStoreOverride || !editId}
@@ -164,19 +164,19 @@ export default function AdminItemsPage() {
                 checked={form.useStoreOverride}
                 onChange={(e) => setForm({ ...form, useStoreOverride: e.target.checked })}
               />
-              Store-specific price override
+              Ibang presyo sa store na &apos;to
             </label>
             {form.useStoreOverride && (
               <Input
                 type="number"
                 step="0.01"
-                placeholder="Store price (₱)"
+                placeholder="Presyo dito (₱)"
                 value={form.storePrice}
                 onChange={(e) => setForm({ ...form, storePrice: e.target.value })}
               />
             )}
             <div className="flex gap-2">
-              <Button type="submit">{editId ? "Save" : "Create"}</Button>
+              <Button type="submit">{editId ? "I-save" : "Idagdag"}</Button>
               <Button type="button" variant="secondary" onClick={resetForm}>
                 Cancel
               </Button>
@@ -189,35 +189,42 @@ export default function AdminItemsPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-outline-variant/30 bg-surface-container-low">
             <tr>
-              <th className="px-4 py-3 font-semibold">Barcode</th>
-              <th className="px-4 py-3 font-semibold">Name</th>
-              <th className="px-4 py-3 font-semibold">Price</th>
-              <th className="px-4 py-3 font-semibold">Qty</th>
-              <th className="px-4 py-3" />
+              <th className="px-3 py-2 font-semibold">Barcode</th>
+              <th className="px-3 py-2 font-semibold">Name</th>
+              <th className="px-3 py-2 font-semibold">Presyo</th>
+              <th className="px-3 py-2 font-semibold">Qty</th>
+              <th className="px-3 py-2" />
             </tr>
           </thead>
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-secondary">
-                  Loading...
+                <td colSpan={5} className="px-3 py-8 text-center text-secondary">
+                  Sandali...
+                </td>
+              </tr>
+            )}
+            {!isLoading && filtered.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-3 py-8 text-center text-secondary">
+                  {search ? "Walang nahanap." : "Wala pang items. Magdagdag na."}
                 </td>
               </tr>
             )}
             {filtered.map((item: ItemRow) => (
               <tr key={item.id} className="border-b border-outline-variant/20 hover:bg-surface-container-low/50">
-                <td className="px-4 py-4 font-mono text-xs">{item.barcode}</td>
-                <td className="px-4 py-4">{item.name}</td>
-                <td className="px-4 py-4">
-                  {formatPHP(item.catalog?.price ?? item.basePrice)}
+                <td className="px-3 py-2.5 font-mono text-xs">{item.barcode}</td>
+                <td className="px-3 py-2.5">{item.name}</td>
+                <td className="px-3 py-2.5">
+                  <span className="font-price-sm">
+                    {formatPHP(item.catalog?.price ?? item.basePrice)}
+                  </span>
                   {item.catalog?.hasOverride && (
-                    <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">
-                      override
-                    </span>
+                    <span className="ml-1.5 text-xs text-on-surface-variant">dito</span>
                   )}
                 </td>
-                <td className="px-4 py-4">{item.catalog?.quantity ?? "—"}</td>
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5">{item.catalog?.quantity ?? "—"}</td>
+                <td className="px-3 py-2.5">
                   <Button variant="ghost" className="h-8 px-2 text-sm" onClick={() => startEdit(item)}>
                     Edit
                   </Button>

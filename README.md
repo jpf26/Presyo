@@ -1,6 +1,6 @@
-# MerchantPrice
+# Presyo
 
-A SaaS web app for Philippine merchants to manage item pricing via barcode, with a staff scanning interface that works offline.
+Barcode price lookup for Philippine sari-sari stores and small shops. Scan, see the price, done — even offline.
 
 **Stack:** Next.js · TypeScript · tRPC · Supabase · PWA · IndexedDB
 
@@ -57,18 +57,18 @@ src/
 │   ├── admin/          # Admin dashboard, items, stores, staff, settings
 │   ├── staff/          # Staff PIN login + scan screen
 │   └── api/trpc/       # tRPC API handler
-├── components/         # UI components (Merchant Core design system)
+├── components/         # UI components (Presyo)
 ├── lib/offline/        # IndexedDB catalog cache (Dexie)
 └── server/             # tRPC routers, demo store, auth
 ```
 
 ## Design
 
-UI follows the **Merchant Core** design system from the reference mocks:
-- Trust Blue primary (`#2563EB`)
-- Hanken Grotesk headlines + Inter body
-- Mobile-first, 48px touch targets
-- Tonal surface layers with subtle borders
+UI follows the **Presyo** brand:
+- Coral/orange primary (price-tag), warm off-whites, charcoal
+- Green accent only for prices and success
+- Nunito throughout, filled icons, compact screens
+- Taglish copy; price is always the hero
 
 ## Offline Behavior
 

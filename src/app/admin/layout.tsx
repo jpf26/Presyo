@@ -42,7 +42,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   if (isLoading || storesLoading || !session || session.type !== "admin") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-secondary">Loading...</p>
+        <p className="text-secondary">Sandali...</p>
       </div>
     );
   }

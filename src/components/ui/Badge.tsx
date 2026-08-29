@@ -8,14 +8,14 @@ export function Badge({
   ...props
 }: HTMLAttributes<HTMLSpanElement> & { variant?: "default" | "success" | "warning" }) {
   const variants = {
-    default: "bg-secondary-container/50 text-on-secondary-container border-outline-variant/30",
-    success: "bg-green-100 text-green-800 border-green-200",
-    warning: "bg-amber-100 text-amber-800 border-amber-200",
+    default: "bg-secondary-container text-on-secondary-container border-outline-variant/30",
+    success: "bg-accent-container text-accent border-accent/20",
+    warning: "bg-surface-container text-on-surface-variant border-outline-variant/40",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
         variants[variant],
         className,
       )}

@@ -16,16 +16,16 @@ export default function AdminSettingsPage() {
   });
 
   return (
-    <div className="space-y-6 pb-20 md:pb-6">
-      <h1 className="font-headline text-2xl font-semibold">Settings</h1>
-      <p className="text-secondary">Per-store settings for {currentStore?.name}</p>
+    <div className="space-y-3 pb-20 md:pb-4">
+      <h1 className="font-headline text-xl font-extrabold">Settings</h1>
+      <p className="text-sm text-secondary">{currentStore?.name}</p>
 
       <Card>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-headline font-semibold">Sell / Restock Quantity Tracking</h2>
-            <p className="mt-1 text-sm text-secondary">
-              Allow staff to adjust inventory counts when scanning items.
+            <h2 className="font-headline font-bold">Bilangin ang stocks</h2>
+            <p className="mt-0.5 text-sm text-secondary">
+              Pwede baguhin ng staff ang dami pag nag-scan.
             </p>
           </div>
           <button
@@ -42,7 +42,7 @@ export default function AdminSettingsPage() {
             }`}
           >
             <span
-              className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+              className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-transform ${
                 currentStore?.sellRestockEnabled ? "left-7" : "left-1"
               }`}
             />

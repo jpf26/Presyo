@@ -13,18 +13,20 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#2563eb",
+          background: "#e85a1f",
           borderRadius: 96,
         }}
       >
         <div
           style={{
-            fontSize: 200,
+            fontSize: 280,
             color: "white",
-            fontWeight: 700,
+            fontWeight: 800,
+            lineHeight: 1,
+            fontFamily: "ui-rounded, system-ui, sans-serif",
           }}
         >
-          M
+          P
         </div>
       </div>
     ),

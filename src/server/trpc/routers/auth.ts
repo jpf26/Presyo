@@ -33,7 +33,7 @@ export const authRouter = router({
             email: demoStore.adminEmail,
           };
         }
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid credentials" });
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang email o password" });
       }
 
       const supabase = await createClient();
@@ -62,7 +62,7 @@ export const authRouter = router({
       if (isDemoMode()) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Sign up requires Supabase configuration. Use the demo login instead.",
+          message: "Demo muna. Mag-login na lang.",
         });
       }
 
@@ -78,14 +78,14 @@ export const authRouter = router({
       if (error || !data.user) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: error?.message ?? "Could not create account",
+          message: error?.message ?? "Hindi magawa ang account",
         });
       }
 
       if (data.user.identities && data.user.identities.length === 0) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "An account with this email already exists",
+          message: "May account na sa email na 'to",
         });
       }
 
@@ -101,7 +101,7 @@ export const authRouter = router({
       if (orgError || !org) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: orgError?.message ?? "Could not create organization",
+          message: orgError?.message ?? "Hindi magawa ang account",
         });
       }
 
@@ -151,7 +151,7 @@ export const authRouter = router({
       if (isDemoMode()) {
         const staff = await demoStore.verifyStaffPin(input.storeId, input.pin);
         if (!staff) {
-          throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid PIN" });
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang PIN" });
         }
         const store = demoStore.getStore(input.storeId);
         if (!store) throw new TRPCError({ code: "NOT_FOUND" });
@@ -193,7 +193,7 @@ export const authRouter = router({
           return session;
         }
       }
-      throw new TRPCError({ code: "UNAUTHORIZED", message: "Invalid PIN" });
+      throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang PIN" });
     }),
 
   staffLogout: publicProcedure.mutation(async () => {

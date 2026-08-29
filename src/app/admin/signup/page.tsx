@@ -6,7 +6,8 @@ import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Store, ArrowRight, Lock, Mail, Building2 } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { Icon } from "@/components/ui/Icon";
 
 export default function AdminSignupPage() {
   const router = useRouter();
@@ -33,53 +34,43 @@ export default function AdminSignupPage() {
   });
 
   const mismatch = confirmPassword.length > 0 && password !== confirmPassword;
-  const errorMessage = formError ?? (mismatch ? "Passwords do not match" : null) ?? signup.error?.message;
+  const errorMessage = formError ?? (mismatch ? "Hindi magkatugma ang password" : null) ?? signup.error?.message;
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-4">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.03]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_#2563eb,_transparent)]" />
-      </div>
-
-      <div className="relative z-10 flex w-full max-w-[420px] flex-col gap-6 rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 shadow-[0px_10px_15px_-3px_rgba(0,0,0,0.05)]">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-outline-variant/50 bg-surface-container-low text-primary-container">
-            <Store className="h-8 w-8" />
-          </div>
-          <div>
-            <h1 className="font-headline text-2xl font-semibold">Create your account</h1>
-            <p className="mt-1 text-sm text-on-surface-variant">Set up MerchantPrice for your business</p>
-          </div>
+    <main className="flex min-h-screen flex-col items-center justify-center p-4">
+      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-xl border border-outline-variant bg-surface-container-lowest p-6">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <Logo stacked />
+          <p className="text-sm text-on-surface-variant">Simulan ang Presyo</p>
         </div>
 
         {isDemo && (
-          <div className="rounded-lg bg-secondary-container/50 px-3 py-2 text-center text-sm text-on-secondary-container">
-            Demo mode is on — sign up needs Supabase. Use{" "}
-            <Link href="/admin/login" className="font-medium underline">
-              demo login
-            </Link>{" "}
-            instead.
+          <div className="rounded-xl bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
+            Demo muna —{" "}
+            <Link href="/admin/login" className="font-semibold underline">
+              mag-login dito
+            </Link>
+            .
           </div>
         )}
 
         {needsEmailConfirmation ? (
-          <div className="space-y-4 text-center">
+          <div className="space-y-3 text-center">
             <p className="text-sm text-on-surface-variant">
-              Account created. Check <strong>{email}</strong> for a confirmation link, then sign in.
+              Tingnan ang email mo. May link sa <strong>{email}</strong>.
             </p>
             <Button type="button" className="w-full" onClick={() => router.push("/admin/login")}>
-              Back to sign in
-              <ArrowRight className="h-4 w-4" />
+              Balik sa login
             </Button>
           </div>
         ) : (
           <form
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3"
             onSubmit={(e) => {
               e.preventDefault();
               setFormError(null);
               if (password !== confirmPassword) {
-                setFormError("Passwords do not match");
+                setFormError("Hindi magkatugma ang password");
                 return;
               }
               signup.mutate({
@@ -92,10 +83,10 @@ export default function AdminSignupPage() {
           >
             <div>
               <label className="mb-1 block text-sm font-semibold" htmlFor="organizationName">
-                Business name
+                Pangalan ng tindahan
               </label>
               <div className="relative">
-                <Building2 className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+                <Icon name="storefront" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
                 <Input
                   id="organizationName"
                   className="pl-10"
@@ -110,11 +101,11 @@ export default function AdminSignupPage() {
 
             <div>
               <label className="mb-1 block text-sm font-semibold" htmlFor="storeName">
-                First store <span className="font-normal text-on-surface-variant">(optional)</span>
+                Unang branch <span className="font-normal text-on-surface-variant">(optional)</span>
               </label>
               <Input
                 id="storeName"
-                placeholder="Defaults to business name"
+                placeholder="Same as business name kung blank"
                 value={storeName}
                 onChange={(e) => setStoreName(e.target.value)}
                 autoComplete="off"
@@ -126,7 +117,7 @@ export default function AdminSignupPage() {
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+                <Icon name="mail" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
                 <Input
                   id="email"
                   type="email"
@@ -145,7 +136,7 @@ export default function AdminSignupPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+                <Icon name="lock" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
                 <Input
                   id="password"
                   type="password"
@@ -162,10 +153,10 @@ export default function AdminSignupPage() {
 
             <div>
               <label className="mb-1 block text-sm font-semibold" htmlFor="confirmPassword">
-                Confirm password
+                Ulitin ang password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
+                <Icon name="lock" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
                 <Input
                   id="confirmPassword"
                   type="password"
@@ -183,16 +174,15 @@ export default function AdminSignupPage() {
             {errorMessage && <p className="text-sm text-error">{errorMessage}</p>}
 
             <Button type="submit" disabled={signup.isPending || isDemo || mismatch} className="w-full">
-              Create account
-              <ArrowRight className="h-4 w-4" />
+              Gumawa ng account
             </Button>
           </form>
         )}
 
-        <p className="border-t border-outline-variant/30 pt-4 text-center text-sm text-on-surface-variant">
-          Already have an account?{" "}
-          <Link href="/admin/login" className="font-medium text-primary hover:underline">
-            Sign in
+        <p className="border-t border-outline-variant/40 pt-3 text-center text-sm text-on-surface-variant">
+          May account ka na?{" "}
+          <Link href="/admin/login" className="font-semibold text-primary hover:underline">
+            Mag-sign in
           </Link>
         </p>
       </div>

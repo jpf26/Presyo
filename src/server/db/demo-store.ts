@@ -17,7 +17,7 @@ const now = () => new Date().toISOString();
 
 const organization: Organization = {
   id: ORG_ID,
-  name: "Demo Merchant Co.",
+  name: "Santos Sari-sari",
   createdAt: now(),
 };
 

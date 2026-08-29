@@ -7,6 +7,8 @@ import { BarcodeScanner } from "@/components/staff/BarcodeScanner";
 import { ItemCard } from "@/components/staff/ItemCard";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { formatPHP } from "@/lib/format";
 import {
   cacheCatalog,
   getCachedCatalog,
@@ -15,7 +17,6 @@ import {
   updateCachedQuantity,
 } from "@/lib/offline/catalog-db";
 import type { CatalogItem } from "@/types";
-import { LogOut, Search, Wifi, WifiOff, X } from "lucide-react";
 
 export default function StaffScanPage() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function StaffScanPage() {
   const [searchResults, setSearchResults] = useState<CatalogItem[]>([]);
   const [pendingDelta, setPendingDelta] = useState(0);
   const [lastSynced, setLastSynced] = useState<string | null>(null);
+  const [flashKey, setFlashKey] = useState(0);
 
   const { data: session, isLoading } = trpc.auth.me.useQuery();
   const syncCatalog = trpc.catalog.sync.useQuery(undefined, {
@@ -83,6 +85,13 @@ export default function StaffScanPage() {
     });
   }, [session]);
 
+  const showItem = useCallback((found: CatalogItem) => {
+    setItem(found);
+    setError(null);
+    setPendingDelta(0);
+    setFlashKey((k) => k + 1);
+  }, []);
+
   const lookup = useCallback(
     async (barcode: string) => {
       if (!session || session.type !== "staff") return;
@@ -94,7 +103,7 @@ export default function StaffScanPage() {
         try {
           const found = await utils.items.lookup.fetch({ barcode });
           if (found) {
-            setItem(found);
+            showItem(found);
             return;
           }
         } catch {
@@ -104,13 +113,13 @@ export default function StaffScanPage() {
 
       const cached = await lookupCachedBarcode(session.storeId, barcode);
       if (cached) {
-        setItem(cached);
+        showItem(cached);
       } else {
         setItem(null);
-        setError("Item not found");
+        setError("Walang nahanap");
       }
     },
-    [session, online, utils.items.lookup],
+    [session, online, utils.items.lookup, showItem],
   );
 
   useEffect(() => {
@@ -128,7 +137,7 @@ export default function StaffScanPage() {
   if (isLoading || !session || session.type !== "staff") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-secondary">Loading...</p>
+        <p className="text-secondary">Sandali...</p>
       </div>
     );
   }
@@ -137,87 +146,32 @@ export default function StaffScanPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-safe">
-      <header className="sticky top-0 z-50 flex h-touch-target items-center justify-between border-b border-outline-variant bg-surface px-4 pt-safe">
+      <header className="sticky top-0 z-50 flex h-touch-target items-center justify-between border-b border-outline-variant bg-surface px-3 pt-safe">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-on-surface">{session.storeName}</p>
+          <p className="truncate text-sm font-bold text-on-surface">{session.storeName}</p>
           <p className="truncate text-xs text-secondary">{session.staffName}</p>
         </div>
-        <div className="flex items-center gap-2">
-          {online ? (
-            <span title="Online"><Wifi className="h-4 w-4 text-green-600" /></span>
-          ) : (
-            <span title="Offline"><WifiOff className="h-4 w-4 text-amber-600" /></span>
+        <div className="flex items-center gap-1.5">
+          {!online && (
+            <span className="rounded-full bg-surface-container px-2 py-0.5 text-xs font-medium text-on-surface-variant">
+              Offline
+            </span>
           )}
           <button
             onClick={() => logout.mutate()}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-primary hover:bg-surface-container-high"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high"
             aria-label="Log out"
           >
-            <LogOut className="h-5 w-5" />
+            <Icon name="logout" size={20} />
           </button>
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4 p-4">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-outline" />
-          <Input
-            placeholder="Search by item name..."
-            className="pl-10"
-            value={nameQuery}
-            onChange={(e) => setNameQuery(e.target.value)}
-          />
-          {nameQuery && (
-            <button
-              className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => { setNameQuery(""); setSearchResults([]); }}
-            >
-              <X className="h-4 w-4 text-outline" />
-            </button>
-          )}
-          {searchResults.length > 0 && (
-            <ul className="absolute z-20 mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg">
-              {searchResults.map((r) => (
-                <li key={r.id}>
-                  <button
-                    className="w-full px-4 py-3 text-left hover:bg-surface-container-low"
-                    onClick={() => {
-                      setItem(r);
-                      setError(null);
-                      setNameQuery("");
-                      setSearchResults([]);
-                      setPendingDelta(0);
-                    }}
-                  >
-                    <p className="font-medium">{r.name}</p>
-                    <p className="text-xs text-secondary">{r.barcode}</p>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
+      <main className="flex flex-1 flex-col gap-3 p-3">
         <BarcodeScanner onScan={lookup} />
 
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (manualBarcode.trim()) lookup(manualBarcode.trim());
-          }}
-        >
-          <Input
-            placeholder="Manual barcode entry"
-            value={manualBarcode}
-            onChange={(e) => setManualBarcode(e.target.value)}
-          />
-          <Button type="submit" variant="secondary">
-            Look up
-          </Button>
-        </form>
-
         <ItemCard
+          key={flashKey}
           item={item}
           error={error}
           sellRestockEnabled={sellRestockEnabled}
@@ -237,10 +191,70 @@ export default function StaffScanPage() {
           }}
         />
 
+        <div className="relative">
+          <Icon
+            name="search"
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+          />
+          <Input
+            placeholder="Hanapin ang item..."
+            className="pl-10"
+            value={nameQuery}
+            onChange={(e) => setNameQuery(e.target.value)}
+          />
+          {nameQuery && (
+            <button
+              className="absolute right-3 top-1/2 -translate-y-1/2"
+              onClick={() => { setNameQuery(""); setSearchResults([]); }}
+            >
+              <Icon name="close" size={16} className="text-outline" />
+            </button>
+          )}
+          {searchResults.length > 0 && (
+            <ul className="absolute z-20 mt-1 w-full rounded-xl border border-outline-variant bg-surface-container-lowest">
+              {searchResults.map((r) => (
+                <li key={r.id}>
+                  <button
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-surface-container-low"
+                    onClick={() => {
+                      showItem(r);
+                      setNameQuery("");
+                      setSearchResults([]);
+                    }}
+                  >
+                    <span>
+                      <p className="font-medium">{r.name}</p>
+                      <p className="text-xs text-secondary">{r.barcode}</p>
+                    </span>
+                    <span className="font-price-sm shrink-0">{formatPHP(r.price)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (manualBarcode.trim()) lookup(manualBarcode.trim());
+          }}
+        >
+          <Input
+            placeholder="I-type ang barcode"
+            value={manualBarcode}
+            onChange={(e) => setManualBarcode(e.target.value)}
+          />
+          <Button type="submit" variant="secondary">
+            Hanapin
+          </Button>
+        </form>
+
         {lastSynced && (
-          <p className="text-center text-xs text-secondary">
-            Catalog synced {new Date(lastSynced).toLocaleString("en-PH")}
-            {!online && " (offline mode)"}
+          <p className="text-center text-xs text-on-surface-variant">
+            Huling sync {new Date(lastSynced).toLocaleString("en-PH")}
           </p>
         )}
       </main>
