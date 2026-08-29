@@ -5,16 +5,16 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
-import type { StoreRow } from "@/types/router";
+import { lettersOnly } from "@/lib/staff-name";
 
 export default function StaffLoginPage() {
   const router = useRouter();
-  const [storeId, setStoreId] = useState("");
+  const [name, setName] = useState("");
   const [pin, setPin] = useState("");
 
-  const { data: stores = [] } = trpc.stores.listPublic.useQuery();
   const { data: isDemo } = trpc.auth.isDemoMode.useQuery();
 
   const login = trpc.auth.staffLogin.useMutation({
@@ -30,25 +30,24 @@ export default function StaffLoginPage() {
       <div className="w-full max-w-sm space-y-5">
         <div className="flex flex-col items-center gap-2 text-center">
           <Logo stacked />
-          <p className="text-sm text-on-surface-variant">Ilagay ang PIN</p>
+          <p className="text-sm text-on-surface-variant">Type your name and PIN</p>
         </div>
 
         {isDemo && (
           <div className="rounded-lg bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
-            Demo PIN: <strong>1234</strong>
+            Demo: <strong>Maria</strong> / PIN <strong>1234</strong>
           </div>
         )}
 
-        <select
-          className="min-h-touch-target w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3"
-          value={storeId}
-          onChange={(e) => setStoreId(e.target.value)}
-        >
-          <option value="">Piliin ang tindahan</option>
-          {stores.map((s: StoreRow) => (
-            <option key={s.id} value={s.id}>{s.name}</option>
-          ))}
-        </select>
+        <Input
+          placeholder="Your name"
+          value={name}
+          autoComplete="username"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          onChange={(e) => setName(lettersOnly(e.target.value))}
+        />
 
         <div className="flex justify-center gap-3">
           {[0, 1, 2, 3].map((i) => (
@@ -82,16 +81,16 @@ export default function StaffLoginPage() {
 
         <Button
           className="w-full"
-          disabled={!storeId || pin.length !== 4 || login.isPending}
-          onClick={() => login.mutate({ storeId, pin })}
+          disabled={!name || pin.length !== 4 || login.isPending}
+          onClick={() => login.mutate({ name, pin })}
         >
-          Pasok
+          Log in
         </Button>
 
         <p className="text-center text-sm text-neutral">
           Admin?{" "}
           <Link href="/admin/login" className="font-medium text-secondary hover:underline">
-            Dito mag-login
+            Sign in here
           </Link>
         </p>
       </div>

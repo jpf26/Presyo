@@ -116,7 +116,7 @@ export default function StaffScanPage() {
         showItem(cached);
       } else {
         setItem(null);
-        setError("Walang nahanap");
+        setError("No item found");
       }
     },
     [session, online, utils.items.lookup, showItem],
@@ -137,7 +137,7 @@ export default function StaffScanPage() {
   if (isLoading || !session || session.type !== "staff") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <p className="text-neutral">Sandali...</p>
+        <p className="text-neutral">Loading...</p>
       </div>
     );
   }
@@ -198,7 +198,7 @@ export default function StaffScanPage() {
             className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
           />
           <Input
-            placeholder="Hanapin ang item..."
+            placeholder="Search by name..."
             className="pl-10"
             value={nameQuery}
             onChange={(e) => setNameQuery(e.target.value)}
@@ -243,18 +243,18 @@ export default function StaffScanPage() {
           }}
         >
           <Input
-            placeholder="I-type ang barcode"
+            placeholder="Type the barcode"
             value={manualBarcode}
             onChange={(e) => setManualBarcode(e.target.value)}
           />
           <Button type="submit" variant="secondary">
-            Hanapin
+            Look up
           </Button>
         </form>
 
         {lastSynced && (
           <p className="text-center text-xs text-on-surface-variant">
-            Huling sync {new Date(lastSynced).toLocaleString("en-PH")}
+            Last sync {new Date(lastSynced).toLocaleString("en-PH")}
           </p>
         )}
       </main>

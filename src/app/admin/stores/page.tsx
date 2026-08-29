@@ -28,7 +28,7 @@ export default function AdminStoresPage() {
 
   const copyPrices = trpc.stores.copyPrices.useMutation({
     onSuccess: (result) => {
-      alert(`Na-copy: ${result.copied} presyo.`);
+      alert(`Copied ${result.copied} prices.`);
       utils.items.list.invalidate();
     },
   });
@@ -38,7 +38,7 @@ export default function AdminStoresPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-xl">Stores</h1>
         <Button onClick={() => setShowForm(true)}>
-          <Icon name="add" size={18} /> Magdagdag
+          <Icon name="add" size={18} /> Add store
         </Button>
       </div>
 
@@ -51,10 +51,10 @@ export default function AdminStoresPage() {
               createStore.mutate({ name, address: address || undefined });
             }}
           >
-            <Input placeholder="Pangalan" value={name} onChange={(e) => setName(e.target.value)} required />
+            <Input placeholder="Store name" value={name} onChange={(e) => setName(e.target.value)} required />
             <Input placeholder="Address (optional)" value={address} onChange={(e) => setAddress(e.target.value)} />
             <div className="flex gap-2">
-              <Button type="submit">Idagdag</Button>
+              <Button type="submit">Add</Button>
               <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
@@ -80,29 +80,29 @@ export default function AdminStoresPage() {
 
       {stores.length >= 2 && (
         <Card>
-          <h2 className="font-headline mb-1 text-base font-bold">Kopyahin ang presyo</h2>
+          <h2 className="font-headline mb-1 text-base font-bold">Copy prices</h2>
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label className="mb-1 block font-label-sm text-on-surface">Mula</label>
+              <label className="mb-1 block font-label-sm text-on-surface">From</label>
               <select
                 className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyFrom}
                 onChange={(e) => setCopyFrom(e.target.value)}
               >
-                <option value="">Piliin</option>
+                <option value="">Pick one</option>
                 {stores.map((s: StoreRow) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="mb-1 block font-label-sm text-on-surface">Papunta</label>
+              <label className="mb-1 block font-label-sm text-on-surface">To</label>
               <select
                 className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyTo}
                 onChange={(e) => setCopyTo(e.target.value)}
               >
-                <option value="">Piliin</option>
+                <option value="">Pick one</option>
                 {stores.map((s: StoreRow) => (
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
@@ -112,7 +112,7 @@ export default function AdminStoresPage() {
               disabled={!copyFrom || !copyTo || copyFrom === copyTo}
               onClick={() => copyPrices.mutate({ fromStoreId: copyFrom, toStoreId: copyTo })}
             >
-              I-copy
+              Copy
             </Button>
           </div>
         </Card>

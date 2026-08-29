@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { lettersOnly } from "@/lib/staff-name";
 import type { StaffRow, StoreRow } from "@/types/router";
 
 export default function AdminStaffPage() {
@@ -30,7 +31,7 @@ export default function AdminStaffPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-xl">Staff</h1>
         <Button onClick={() => setShowForm(true)}>
-          <Icon name="add" size={18} /> Magdagdag
+          <Icon name="add" size={18} /> Add staff
         </Button>
       </div>
 
@@ -49,27 +50,37 @@ export default function AdminStaffPage() {
               onChange={(e) => setForm({ ...form, storeId: e.target.value })}
               required
             >
-              <option value="">Piliin ang tindahan</option>
+              <option value="">Pick a store</option>
               {stores.map((s: StoreRow) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
-            <Input
-              placeholder="Pangalan"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
+            <div>
+              <Input
+                placeholder="Name"
+                value={form.name}
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                onChange={(e) => setForm({ ...form, name: lettersOnly(e.target.value) })}
+                required
+              />
+              <p className="mt-1 text-xs text-on-surface-variant">Letters only — no spaces or numbers</p>
+            </div>
             <Input
               placeholder="4-digit PIN"
               maxLength={4}
+              inputMode="numeric"
               pattern="\d{4}"
               value={form.pin}
               onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, "").slice(0, 4) })}
               required
             />
+            {createStaff.error && (
+              <p className="text-sm text-error">{createStaff.error.message}</p>
+            )}
             <div className="flex gap-2">
-              <Button type="submit">Idagdag</Button>
+              <Button type="submit" disabled={createStaff.isPending}>Add</Button>
               <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
@@ -96,7 +107,7 @@ export default function AdminStaffPage() {
             {staff.length === 0 && (
               <tr>
                 <td colSpan={2} className="px-3 py-8 text-center text-neutral">
-                  Wala pang staff.
+                  No staff yet.
                 </td>
               </tr>
             )}

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { adminProcedure, router } from "../trpc";
 import { demoStore, isDemoMode } from "@/server/db/demo-store";
+import { staffNameSchema, sameStaffName } from "@/lib/staff-name";
 
 export const staffRouter = router({
   list: adminProcedure.query(async ({ ctx }) => {
@@ -37,19 +38,39 @@ export const staffRouter = router({
     .input(
       z.object({
         storeId: z.string(),
-        name: z.string().min(1),
-        pin: z.string().length(4),
+        name: staffNameSchema,
+        pin: z.string().length(4).regex(/^\d{4}$/, "PIN must be 4 digits"),
       }),
     )
     .mutation(async ({ input }) => {
       if (isDemoMode()) {
-        return demoStore.createStaff(input.storeId, input.name, input.pin);
+        const result = await demoStore.createStaff(input.storeId, input.name, input.pin);
+        if (result.error === "duplicate" || !result.staff) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "That name and PIN are already used",
+          });
+        }
+        return result.staff;
       }
 
       const bcrypt = await import("bcryptjs");
       const { createServiceClient } = await import("@/lib/supabase/server");
       const service = createServiceClient();
       if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { data: existingStaff } = await service
+        .from("staff")
+        .select("id, name, pin_hash");
+
+      for (const s of existingStaff ?? []) {
+        if (sameStaffName(s.name, input.name) && (await bcrypt.compare(input.pin, s.pin_hash))) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "That name and PIN are already used",
+          });
+        }
+      }
 
       const pinHash = await bcrypt.hash(input.pin, 10);
       const { data, error } = await service

@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000)
 | Role  | Credentials                          |
 |-------|--------------------------------------|
 | Admin | `admin@demo.com` / `demo1234`        |
-| Staff | Select a store, PIN `1234`           |
+| Staff | Name `Maria`, PIN `1234`             |
 
 Sample barcodes: `4800123456789`, `4800987654321`, `4800555666777`
 

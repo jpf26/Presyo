@@ -50,13 +50,14 @@ create table if not exists store_item_overrides (
   unique (store_id, item_id)
 );
 
--- Staff (PIN scoped to store)
+-- Staff (login is name + PIN; name is letters only)
 create table if not exists staff (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references stores(id) on delete cascade,
   name text not null,
   pin_hash text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint staff_name_letters check (name ~ '^[[:alpha:]]+$')
 );
 
 create index if not exists idx_items_org_barcode on items(organization_id, barcode);

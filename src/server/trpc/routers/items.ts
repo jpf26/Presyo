@@ -99,7 +99,7 @@ export const itemsRouter = router({
         if (result.error === "duplicate") {
           throw new TRPCError({
             code: "CONFLICT",
-            message: "Naka-lista na ang barcode na 'to",
+            message: "This barcode is already listed",
             cause: result.item,
           });
         }
@@ -127,7 +127,7 @@ export const itemsRouter = router({
       if (existing) {
         throw new TRPCError({
           code: "CONFLICT",
-          message: "Naka-lista na ang barcode na 'to",
+          message: "This barcode is already listed",
         });
       }
 

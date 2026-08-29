@@ -80,21 +80,21 @@ export default function AdminLoginPage() {
           )}
 
           <Button type="submit" disabled={login.isPending} className="w-full">
-            Mag-sign in
+            Sign in
           </Button>
         </form>
 
         <div className="flex flex-col items-center gap-1.5 border-t border-outline-variant/40 pt-3 text-sm text-on-surface-variant">
           <p className="text-center">
-            Wala pang account?{" "}
+            No account yet?{" "}
             <Link href="/admin/signup" className="font-medium text-primary hover:underline">
-              Mag-sign up
+              Sign up
             </Link>
           </p>
           <p className="text-center">
             Staff?{" "}
             <Link href="/staff/login" className="font-medium text-primary hover:underline">
-              Dito mag-login
+              Staff log in
             </Link>
           </p>
         </div>

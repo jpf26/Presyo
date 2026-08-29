@@ -112,6 +112,9 @@ const overrides: StoreItemOverride[] = [
   },
 ];
 
+let adminEmail = "admin@demo.com";
+let adminPassword = "demo1234";
+
 const staffMembers: (Staff & { pinHash: string })[] = [];
 
 async function seedStaff() {
@@ -121,14 +124,14 @@ async function seedStaff() {
     {
       id: "staff-001",
       storeId: STORE_A_ID,
-      name: "Maria Santos",
+      name: "Maria",
       pinHash,
       createdAt: now(),
     },
     {
       id: "staff-002",
       storeId: STORE_B_ID,
-      name: "Juan Dela Cruz",
+      name: "Juan",
       pinHash,
       createdAt: now(),
     },
@@ -141,8 +144,20 @@ export function isDemoMode(): boolean {
 
 export const demoStore = {
   organization,
-  adminEmail: "admin@demo.com",
-  adminPassword: "demo1234",
+  get adminEmail() {
+    return adminEmail;
+  },
+  get adminPassword() {
+    return adminPassword;
+  },
+
+  updateAdminEmail(email: string) {
+    adminEmail = email;
+  },
+
+  updateAdminPassword(password: string) {
+    adminPassword = password;
+  },
 
   async ensureSeeded() {
     await seedStaff();
@@ -341,8 +356,22 @@ export const demoStore = {
       .map(({ pinHash: _, ...rest }) => rest);
   },
 
+  async isNamePinTaken(name: string, pin: string) {
+    await seedStaff();
+    const key = name.toLowerCase();
+    for (const s of staffMembers) {
+      if (s.name.toLowerCase() === key && (await bcrypt.compare(pin, s.pinHash))) {
+        return true;
+      }
+    }
+    return false;
+  },
+
   async createStaff(storeId: string, name: string, pin: string) {
     await seedStaff();
+    if (await this.isNamePinTaken(name, pin)) {
+      return { error: "duplicate" as const, staff: null };
+    }
     const pinHash = await bcrypt.hash(pin, 10);
     const staff: Staff & { pinHash: string } = {
       id: `staff-${crypto.randomUUID().slice(0, 8)}`,
@@ -353,13 +382,25 @@ export const demoStore = {
     };
     staffMembers.push(staff);
     const { pinHash: _, ...rest } = staff;
-    return rest;
+    return { error: null, staff: rest };
   },
 
   async verifyStaffPin(storeId: string, pin: string) {
     await seedStaff();
     for (const s of staffMembers.filter((m) => m.storeId === storeId)) {
       if (await bcrypt.compare(pin, s.pinHash)) {
+        const { pinHash: _, ...rest } = s;
+        return rest;
+      }
+    }
+    return null;
+  },
+
+  async verifyStaffNamePin(name: string, pin: string) {
+    await seedStaff();
+    const key = name.toLowerCase();
+    for (const s of staffMembers) {
+      if (s.name.toLowerCase() === key && (await bcrypt.compare(pin, s.pinHash))) {
         const { pinHash: _, ...rest } = s;
         return rest;
       }

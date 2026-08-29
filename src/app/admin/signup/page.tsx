@@ -28,21 +28,21 @@ export default function AdminSignupPage() {
   });
 
   const mismatch = confirmPassword.length > 0 && password !== confirmPassword;
-  const errorMessage = formError ?? (mismatch ? "Hindi magkatugma ang password" : null) ?? signup.error?.message;
+  const errorMessage = formError ?? (mismatch ? "Passwords do not match" : null) ?? signup.error?.message;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">
       <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <Logo stacked />
-          <p className="text-sm text-on-surface-variant">Simulan ang Presyo</p>
+          <p className="text-sm text-on-surface-variant">Get started with Presyo</p>
         </div>
 
         {isDemo && (
           <div className="rounded-lg bg-secondary-container px-3 py-2 text-center text-sm text-on-secondary-container">
-            Demo muna —{" "}
+            Demo mode —{" "}
             <Link href="/admin/login" className="font-medium underline">
-              mag-login dito
+              sign in here
             </Link>
             .
           </div>
@@ -54,7 +54,7 @@ export default function AdminSignupPage() {
             e.preventDefault();
             setFormError(null);
             if (password !== confirmPassword) {
-              setFormError("Hindi magkatugma ang password");
+              setFormError("Passwords do not match");
               return;
             }
             signup.mutate({
@@ -66,7 +66,7 @@ export default function AdminSignupPage() {
         >
           <div>
             <label className="mb-1 block font-label-md text-on-surface" htmlFor="organizationName">
-              Pangalan ng tindahan
+              Store name
             </label>
             <div className="relative">
               <Icon name="storefront" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
@@ -123,7 +123,7 @@ export default function AdminSignupPage() {
 
           <div>
             <label className="mb-1 block font-label-md text-on-surface" htmlFor="confirmPassword">
-              Ulitin ang password
+              Repeat password
             </label>
             <div className="relative">
               <Icon name="lock" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
@@ -144,14 +144,14 @@ export default function AdminSignupPage() {
           {errorMessage && <p className="text-sm text-error">{errorMessage}</p>}
 
           <Button type="submit" disabled={signup.isPending || isDemo || mismatch} className="w-full">
-            Gumawa ng account
+            Create account
           </Button>
         </form>
 
         <p className="border-t border-outline-variant/40 pt-3 text-center text-sm text-on-surface-variant">
-          May account ka na?{" "}
+          Already have an account?{" "}
           <Link href="/admin/login" className="font-medium text-primary hover:underline">
-            Mag-sign in
+            Sign in
           </Link>
         </p>
       </div>

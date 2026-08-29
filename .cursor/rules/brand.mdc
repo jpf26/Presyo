@@ -13,8 +13,8 @@ Presyo is the fast, no-fuss way for merchants to put prices on things and for st
 - **Unpretentious** — a working tool for working people, not a flashy startup app. Friendly, not cutesy.
 
 ## Voice & Tone
-- Plain language, short sentences. Prefer Taglish where it reads naturally to the target user (e.g., button labels, empty states), but keep core navigation and data (item names, prices) in whatever language the merchant enters.
-- Instructional copy should read like a helpful coworker, not a manual: "I-scan ang barcode" over "Please proceed to scan the barcode."
+- Plain language, short sentences. All UI copy in English — clear and direct, no jargon.
+- Instructional copy should read like a helpful coworker, not a manual: "Scan the barcode" over "Please proceed to scan the barcode."
 - Never over-explain. If a screen needs a paragraph to describe it, the screen is too complicated — simplify the UI instead of writing more copy.
 
 ## UI Principles (brand → product)

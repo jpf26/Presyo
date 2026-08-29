@@ -33,7 +33,7 @@ export function ItemCard({
     return (
       <div className="rounded-lg border border-dashed border-outline-variant bg-surface-container-low px-4 py-6 text-center text-on-surface-variant">
         <Icon name="barcode_scanner" size={36} className="mx-auto mb-1 opacity-50" />
-        <p className="font-medium">I-scan ang barcode</p>
+        <p className="font-medium">Scan the barcode</p>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export function ItemCard({
         <p className="font-price">{formatPHP(item.price)}</p>
         <Badge variant="success">
           <Icon name="check_circle" size={14} />
-          Nahanap
+          Found
         </Badge>
       </div>
 
@@ -84,7 +84,7 @@ export function ItemCard({
             </Button>
             {pendingDelta !== 0 && (
               <Button variant="success" onClick={onConfirm} className="ml-1">
-                Sige
+                Done
               </Button>
             )}
           </div>

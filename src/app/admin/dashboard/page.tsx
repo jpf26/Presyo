@@ -19,7 +19,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-4 pb-20 md:pb-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-headline text-xl">{currentStore?.name ?? "Piliin ang tindahan"}</h1>
+          <h1 className="font-headline text-xl">{currentStore?.name ?? "Pick a store"}</h1>
           <p className="text-sm text-neutral">
             <span className="font-medium text-on-surface">{items.length}</span> items
             <span className="mx-1.5 text-outline-variant">·</span>
@@ -29,7 +29,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <Link href="/admin/items" className="text-sm font-medium text-primary hover:underline">
-          Tingnan lahat
+          See all
         </Link>
       </div>
 
@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
             </li>
           ))}
           {items.length === 0 && (
-            <li className="px-3 py-8 text-center text-neutral">Wala pang items. Magdagdag na.</li>
+            <li className="px-3 py-8 text-center text-neutral">No items yet. Add one to start.</li>
           )}
         </ul>
       </Card>

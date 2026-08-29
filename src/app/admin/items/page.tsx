@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc/provider";
 import { useSelectedStore } from "@/components/admin/StoreContext";
+import { AddItemFlow } from "@/components/admin/AddItemFlow";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
@@ -14,7 +15,7 @@ export default function AdminItemsPage() {
   const { storeId } = useSelectedStore();
   const utils = trpc.useUtils();
   const [search, setSearch] = useState("");
-  const [showForm, setShowForm] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState({
     barcode: "",
@@ -28,18 +29,6 @@ export default function AdminItemsPage() {
     { storeId },
     { enabled: !!storeId },
   );
-
-  const createItem = trpc.items.create.useMutation({
-    onSuccess: () => {
-      utils.items.list.invalidate();
-      resetForm();
-    },
-    onError: (err) => {
-      if (err.data?.code === "CONFLICT") {
-        alert("Naka-lista na ang barcode na 'to. I-edit na lang.");
-      }
-    },
-  });
 
   const updateItem = trpc.items.update.useMutation({
     onSuccess: () => {
@@ -55,12 +44,18 @@ export default function AdminItemsPage() {
   );
 
   function resetForm() {
-    setShowForm(false);
     setEditId(null);
     setForm({ barcode: "", name: "", basePrice: "", storePrice: "", useStoreOverride: false });
   }
 
-  function startEdit(item: ItemRow) {
+  function startEdit(item: {
+    id: string;
+    barcode: string;
+    name: string;
+    basePrice: number;
+    catalog?: ItemRow["catalog"];
+  }) {
+    setAdding(false);
     setEditId(item.id);
     setForm({
       barcode: item.barcode,
@@ -69,37 +64,27 @@ export default function AdminItemsPage() {
       storePrice: item.catalog?.hasOverride ? String(item.catalog.price) : "",
       useStoreOverride: item.catalog?.hasOverride ?? false,
     });
-    setShowForm(true);
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!editId) return;
     const basePrice = parseFloat(form.basePrice);
     const storePrice = form.storePrice ? parseFloat(form.storePrice) : undefined;
 
-    if (editId) {
-      if (form.useStoreOverride && storePrice) {
-        updateItem.mutate({
-          itemId: editId,
-          storeId,
-          storePrice,
-        });
-      } else if (form.useStoreOverride === false && items.find((i: ItemRow) => i.id === editId)?.catalog?.hasOverride) {
-        updateItem.mutate({ itemId: editId, storeId, resetToDefault: true, name: form.name, basePrice });
-      } else {
-        updateItem.mutate({
-          itemId: editId,
-          name: form.name,
-          basePrice,
-        });
-      }
+    if (form.useStoreOverride && storePrice) {
+      updateItem.mutate({
+        itemId: editId,
+        storeId,
+        storePrice,
+      });
+    } else if (form.useStoreOverride === false && items.find((i: ItemRow) => i.id === editId)?.catalog?.hasOverride) {
+      updateItem.mutate({ itemId: editId, storeId, resetToDefault: true, name: form.name, basePrice });
     } else {
-      createItem.mutate({
-        barcode: form.barcode,
+      updateItem.mutate({
+        itemId: editId,
         name: form.name,
         basePrice,
-        storeId: form.useStoreOverride ? storeId : undefined,
-        storePrice: form.useStoreOverride ? storePrice : undefined,
       });
     }
   }
@@ -108,15 +93,15 @@ export default function AdminItemsPage() {
     <div className="space-y-3 pb-20 md:pb-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-headline text-xl">Items</h1>
-        <Button onClick={() => { resetForm(); setShowForm(true); }}>
-          <Icon name="add" size={18} /> Magdagdag
+        <Button onClick={() => { resetForm(); setAdding(true); }}>
+          <Icon name="add" size={18} /> Add item
         </Button>
       </div>
 
       <div className="relative">
         <Icon name="search" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
         <Input
-          placeholder="Hanapin..."
+          placeholder="Search items..."
           className="pl-10"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -131,20 +116,12 @@ export default function AdminItemsPage() {
         )}
       </div>
 
-      {showForm && (
+      {editId && (
         <Card>
           <form onSubmit={handleSubmit} className="space-y-2.5">
-            <h2 className="font-headline font-bold">{editId ? "I-edit" : "Bagong item"}</h2>
-            {!editId && (
-              <Input
-                placeholder="Barcode"
-                value={form.barcode}
-                onChange={(e) => setForm({ ...form, barcode: e.target.value })}
-                required
-              />
-            )}
+            <h2 className="font-headline font-bold">Edit item</h2>
             <Input
-              placeholder="Pangalan"
+              placeholder="Item name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
@@ -152,11 +129,11 @@ export default function AdminItemsPage() {
             <Input
               type="number"
               step="0.01"
-              placeholder="Presyo (₱)"
+              placeholder="Price (₱)"
               value={form.basePrice}
               onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
-              required={!form.useStoreOverride || !editId}
-              disabled={!!editId && form.useStoreOverride}
+              required={!form.useStoreOverride}
+              disabled={form.useStoreOverride}
             />
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -164,19 +141,19 @@ export default function AdminItemsPage() {
                 checked={form.useStoreOverride}
                 onChange={(e) => setForm({ ...form, useStoreOverride: e.target.checked })}
               />
-              Ibang presyo sa store na &apos;to
+              Different price at this store
             </label>
             {form.useStoreOverride && (
               <Input
                 type="number"
                 step="0.01"
-                placeholder="Presyo dito (₱)"
+                placeholder="Price here (₱)"
                 value={form.storePrice}
                 onChange={(e) => setForm({ ...form, storePrice: e.target.value })}
               />
             )}
             <div className="flex gap-2">
-              <Button type="submit">{editId ? "I-save" : "Idagdag"}</Button>
+              <Button type="submit">Save</Button>
               <Button type="button" variant="secondary" onClick={resetForm}>
                 Cancel
               </Button>
@@ -191,7 +168,7 @@ export default function AdminItemsPage() {
             <tr>
               <th className="px-4 py-2 font-label-md text-on-surface">Barcode</th>
               <th className="px-4 py-2 font-label-md text-on-surface">Name</th>
-              <th className="px-4 py-2 font-label-md text-on-surface">Presyo</th>
+              <th className="px-4 py-2 font-label-md text-on-surface">Price</th>
               <th className="px-4 py-2 font-label-md text-on-surface">Qty</th>
               <th className="px-4 py-2" />
             </tr>
@@ -200,14 +177,14 @@ export default function AdminItemsPage() {
             {isLoading && (
               <tr>
                 <td colSpan={5} className="px-3 py-8 text-center text-neutral">
-                  Sandali...
+                  Loading...
                 </td>
               </tr>
             )}
             {!isLoading && filtered.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-3 py-8 text-center text-neutral">
-                  {search ? "Walang nahanap." : "Wala pang items. Magdagdag na."}
+                  {search ? "Nothing matched." : "No items yet. Add one to start."}
                 </td>
               </tr>
             )}
@@ -220,7 +197,7 @@ export default function AdminItemsPage() {
                     {formatPHP(item.catalog?.price ?? item.basePrice)}
                   </span>
                   {item.catalog?.hasOverride && (
-                    <span className="ml-1.5 font-label-sm text-on-surface-variant">dito</span>
+                    <span className="ml-1.5 font-label-sm text-on-surface-variant">this store</span>
                   )}
                 </td>
                 <td className="px-4 py-2.5 font-data">{item.catalog?.quantity ?? "—"}</td>
@@ -234,6 +211,20 @@ export default function AdminItemsPage() {
           </tbody>
         </table>
       </Card>
+
+      {adding && (
+        <AddItemFlow
+          onClose={() => setAdding(false)}
+          onCreated={() => {
+            utils.items.list.invalidate();
+            setAdding(false);
+          }}
+          onAlreadyListed={(item) => {
+            const listed = items.find((i: ItemRow) => i.id === item.id);
+            startEdit(listed ?? item);
+          }}
+        />
+      )}
     </div>
   );
 }

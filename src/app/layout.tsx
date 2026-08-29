@@ -18,7 +18,7 @@ const jetbrains = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Presyo",
-  description: "I-scan. Kita agad ang presyo.",
+  description: "Scan. See the price.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fil" className={`${hanken.variable} ${jetbrains.variable} h-full`}>
+    <html lang="en" className={`${hanken.variable} ${jetbrains.variable} h-full`}>
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"

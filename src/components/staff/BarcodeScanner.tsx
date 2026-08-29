@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 export function BarcodeScanner({
   onScan,
   active = true,
+  className,
 }: {
   onScan: (barcode: string) => void;
   active?: boolean;
+  className?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,10 @@ export function BarcodeScanner({
   onScanRef.current = onScan;
 
   useEffect(() => {
-    if (!active || !videoRef.current) return;
+    if (!active || !videoRef.current) {
+      lastScan.current = "";
+      return;
+    }
 
     const reader = new BrowserMultiFormatReader();
     let controls: IScannerControls | null = null;
@@ -39,13 +44,13 @@ export function BarcodeScanner({
           }
         }
         if (err && err.name !== "NotFoundException") {
-          setError("Hindi magamit ang camera");
+          setError("Camera is not available");
         }
       })
       .then((c) => {
         controls = c;
       })
-      .catch(() => setError("Kailangan ng camera"));
+      .catch(() => setError("Allow camera access to scan"));
 
     return () => {
       cancelled = true;
@@ -54,7 +59,7 @@ export function BarcodeScanner({
   }, [active]);
 
   return (
-    <div className="relative aspect-[16/10] max-h-56 w-full overflow-hidden rounded-2xl border border-outline-variant bg-inverse-surface">
+    <div className={cn("relative aspect-[16/10] max-h-56 w-full overflow-hidden rounded-2xl border border-outline-variant bg-inverse-surface", className)}>
       <video
         ref={videoRef}
         className={cn("h-full w-full object-cover", error && "opacity-30")}
@@ -74,7 +79,7 @@ export function BarcodeScanner({
       )}
       <div className="absolute bottom-3 left-0 w-full text-center">
         <span className="rounded-full bg-surface/90 px-3 py-1 text-sm font-medium backdrop-blur">
-          {error ?? "I-scan ang barcode"}
+          {error ?? "Scan the barcode"}
         </span>
       </div>
     </div>

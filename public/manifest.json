@@ -1,7 +1,7 @@
 {
   "name": "Presyo",
   "short_name": "Presyo",
-  "description": "I-scan. Kita agad ang presyo.",
+  "description": "Scan. See the price.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fdf9f0",

@@ -5,7 +5,6 @@ import {
   adminProcedure,
   publicProcedure,
   router,
-  staffProcedure,
 } from "../trpc";
 import { demoStore, isDemoMode } from "@/server/db/demo-store";
 import {
@@ -15,6 +14,7 @@ import {
   clearDemoAdminSession,
 } from "@/server/auth/session";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { staffNameSchema, sameStaffName } from "@/lib/staff-name";
 
 export const authRouter = router({
   isDemoMode: publicProcedure.query(() => isDemoMode()),
@@ -33,7 +33,7 @@ export const authRouter = router({
             email: demoStore.adminEmail,
           };
         }
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang email o password" });
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Wrong email or password" });
       }
 
       const supabase = await createClient();
@@ -61,7 +61,7 @@ export const authRouter = router({
       if (isDemoMode()) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Demo muna. Mag-login na lang.",
+          message: "This is demo mode. Sign in instead.",
         });
       }
 
@@ -83,8 +83,8 @@ export const authRouter = router({
         throw new TRPCError({
           code: duplicate ? "CONFLICT" : "BAD_REQUEST",
           message: duplicate
-            ? "May account na sa email na 'to"
-            : (createError?.message ?? "Hindi magawa ang account"),
+            ? "That email already has an account"
+            : (createError?.message ?? "Could not create the account"),
         });
       }
 
@@ -96,7 +96,7 @@ export const authRouter = router({
       if (orgError || !org) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: orgError?.message ?? "Hindi magawa ang account",
+          message: orgError?.message ?? "Could not create the account",
         });
       }
 
@@ -147,16 +147,24 @@ export const authRouter = router({
   }),
 
   staffLogin: publicProcedure
-    .input(z.object({ storeId: z.string(), pin: z.string().length(4) }))
+    .input(
+      z.object({
+        name: staffNameSchema,
+        pin: z.string().length(4).regex(/^\d{4}$/),
+      }),
+    )
     .mutation(async ({ input }) => {
       await demoStore.ensureSeeded();
 
       if (isDemoMode()) {
-        const staff = await demoStore.verifyStaffPin(input.storeId, input.pin);
+        const staff = await demoStore.verifyStaffNamePin(input.name, input.pin);
         if (!staff) {
-          throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang PIN" });
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Wrong name or PIN",
+          });
         }
-        const store = demoStore.getStore(input.storeId);
+        const store = demoStore.getStore(staff.storeId);
         if (!store) throw new TRPCError({ code: "NOT_FOUND" });
 
         const session = {
@@ -178,10 +186,10 @@ export const authRouter = router({
 
       const { data: staffList } = await service
         .from("staff")
-        .select("*, stores(*)")
-        .eq("store_id", input.storeId);
+        .select("*, stores(*)");
 
       for (const s of staffList ?? []) {
+        if (!sameStaffName(s.name, input.name)) continue;
         if (await bcrypt.compare(input.pin, s.pin_hash)) {
           const session = {
             type: "staff" as const,
@@ -196,13 +204,92 @@ export const authRouter = router({
           return session;
         }
       }
-      throw new TRPCError({ code: "UNAUTHORIZED", message: "Mali ang PIN" });
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "Wrong name or PIN",
+      });
     }),
 
   staffLogout: publicProcedure.mutation(async () => {
     await clearStaffSession();
     return { success: true };
   }),
+
+  changeEmail: adminProcedure
+    .input(
+      z.object({
+        email: z.string().email("Enter a valid email"),
+        currentPassword: z.string().min(1, "Enter your current password"),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (isDemoMode()) {
+        if (input.currentPassword !== demoStore.adminPassword) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Wrong password",
+          });
+        }
+        demoStore.updateAdminEmail(input.email);
+        return { success: true as const, needsConfirm: false };
+      }
+
+      const supabase = await createClient();
+      if (!supabase) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: ctx.session.email,
+        password: input.currentPassword,
+      });
+      if (signInError) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Wrong password" });
+      }
+
+      const { error } = await supabase.auth.updateUser({ email: input.email });
+      if (error) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+      }
+      return { success: true as const, needsConfirm: true };
+    }),
+
+  changePassword: adminProcedure
+    .input(
+      z.object({
+        currentPassword: z.string().min(1, "Enter your current password"),
+        newPassword: z.string().min(6, "New password must be at least 6 characters"),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (isDemoMode()) {
+        if (input.currentPassword !== demoStore.adminPassword) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "Wrong password",
+          });
+        }
+        demoStore.updateAdminPassword(input.newPassword);
+        return { success: true as const };
+      }
+
+      const supabase = await createClient();
+      if (!supabase) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: ctx.session.email,
+        password: input.currentPassword,
+      });
+      if (signInError) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Wrong password" });
+      }
+
+      const { error } = await supabase.auth.updateUser({
+        password: input.newPassword,
+      });
+      if (error) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+      }
+      return { success: true as const };
+    }),
 
   me: publicProcedure.query(({ ctx }) => ctx.session),
 });
