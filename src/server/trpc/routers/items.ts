@@ -2,6 +2,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { adminProcedure, router, staffProcedure } from "../trpc";
 import { demoStore, isDemoMode } from "@/server/db/demo-store";
+import { barcodeVariants } from "@/lib/barcode";
+import { mapItemRow, overrideFromRow, toCatalogItem } from "@/server/db/catalog";
 
 export const itemsRouter = router({
   list: adminProcedure
@@ -61,8 +63,14 @@ export const itemsRouter = router({
   getByBarcode: adminProcedure
     .input(z.object({ barcode: z.string() }))
     .query(async ({ ctx, input }) => {
+      const variants = barcodeVariants(input.barcode);
+      if (variants.length === 0) return null;
       if (isDemoMode()) {
-        return demoStore.getItemByBarcode(ctx.session.organizationId, input.barcode) ?? null;
+        for (const code of variants) {
+          const item = demoStore.getItemByBarcode(ctx.session.organizationId, code);
+          if (item) return item;
+        }
+        return null;
       }
       const { createServiceClient } = await import("@/lib/supabase/server");
       const service = createServiceClient();
@@ -72,9 +80,9 @@ export const itemsRouter = router({
         .from("items")
         .select("*")
         .eq("organization_id", ctx.session.organizationId)
-        .eq("barcode", input.barcode)
-        .maybeSingle();
-      return data ? mapItem(data) : null;
+        .in("barcode", variants);
+      const row = data?.[0];
+      return row ? mapItem(row) : null;
     }),
 
   create: adminProcedure
@@ -220,25 +228,79 @@ export const itemsRouter = router({
 
   lookup: staffProcedure
     .input(z.object({ barcode: z.string() }))
-    .query(({ ctx, input }) => {
+    .query(async ({ ctx, input }) => {
+      const variants = barcodeVariants(input.barcode);
+      if (variants.length === 0) return null;
       if (isDemoMode()) {
-        return demoStore.lookup(ctx.session.storeId, input.barcode);
+        for (const code of variants) {
+          const found = demoStore.lookup(ctx.session.storeId, code);
+          if (found) return found;
+        }
+        return null;
       }
-      throw new TRPCError({ code: "NOT_IMPLEMENTED" });
+
+      const { createServiceClient } = await import("@/lib/supabase/server");
+      const service = createServiceClient();
+      if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { data: rows } = await service
+        .from("items")
+        .select("*")
+        .eq("organization_id", ctx.session.organizationId)
+        .in("barcode", variants);
+      const row = rows?.[0] as Record<string, unknown> | undefined;
+      if (!row) return null;
+
+      const { data: override } = await service
+        .from("store_item_overrides")
+        .select("*")
+        .eq("store_id", ctx.session.storeId)
+        .eq("item_id", row.id)
+        .maybeSingle();
+
+      return toCatalogItem(mapItemRow(row), overrideFromRow(override ?? undefined), ctx.session.sellRestockEnabled);
     }),
 
   search: staffProcedure
     .input(z.object({ query: z.string().min(1) }))
-    .query(({ ctx, input }) => {
+    .query(async ({ ctx, input }) => {
       if (isDemoMode()) {
         return demoStore.searchByName(ctx.session.storeId, input.query);
       }
-      throw new TRPCError({ code: "NOT_IMPLEMENTED" });
+
+      const { createServiceClient } = await import("@/lib/supabase/server");
+      const service = createServiceClient();
+      if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { data: items } = await service
+        .from("items")
+        .select("*")
+        .eq("organization_id", ctx.session.organizationId)
+        .ilike("name", `%${input.query}%`)
+        .order("name")
+        .limit(20);
+
+      const { data: overrides } = await service
+        .from("store_item_overrides")
+        .select("*")
+        .eq("store_id", ctx.session.storeId);
+
+      const overrideMap = new Map<string, Record<string, unknown>>(
+        (overrides ?? []).map((o: Record<string, unknown>) => [o.item_id as string, o]),
+      );
+
+      return (items ?? []).map((row: Record<string, unknown>) =>
+        toCatalogItem(
+          mapItemRow(row),
+          overrideFromRow(overrideMap.get(row.id as string)),
+          ctx.session.sellRestockEnabled,
+        ),
+      );
     }),
 
   updateQuantity: staffProcedure
     .input(z.object({ itemId: z.string(), delta: z.number() }))
-    .mutation(({ ctx, input }) => {
+    .mutation(async ({ ctx, input }) => {
       if (isDemoMode()) {
         const result = demoStore.updateQuantity(
           ctx.session.storeId,
@@ -248,19 +310,51 @@ export const itemsRouter = router({
         if (!result) throw new TRPCError({ code: "BAD_REQUEST" });
         return result;
       }
-      throw new TRPCError({ code: "NOT_IMPLEMENTED" });
+
+      if (!ctx.session.sellRestockEnabled) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Stock counting is off" });
+      }
+
+      const { createServiceClient } = await import("@/lib/supabase/server");
+      const service = createServiceClient();
+      if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+
+      const { data: item } = await service
+        .from("items")
+        .select("*")
+        .eq("id", input.itemId)
+        .eq("organization_id", ctx.session.organizationId)
+        .maybeSingle();
+      if (!item) throw new TRPCError({ code: "NOT_FOUND" });
+
+      const { data: existing } = await service
+        .from("store_item_overrides")
+        .select("*")
+        .eq("store_id", ctx.session.storeId)
+        .eq("item_id", input.itemId)
+        .maybeSingle();
+
+      const quantity = Math.max(0, Number(existing?.quantity ?? 0) + input.delta);
+      const { error } = await service.from("store_item_overrides").upsert(
+        {
+          store_id: ctx.session.storeId,
+          item_id: input.itemId,
+          quantity,
+          price_override: existing?.price_override ?? null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "store_id,item_id" },
+      );
+      if (error) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+
+      return toCatalogItem(
+        mapItemRow(item),
+        { priceOverride: (existing?.price_override as number | null) ?? null, quantity },
+        true,
+      );
     }),
 });
 
 function mapItem(row: Record<string, unknown>) {
-  return {
-    id: row.id as string,
-    organizationId: row.organization_id as string,
-    barcode: row.barcode as string,
-    name: row.name as string,
-    basePrice: Number(row.base_price),
-    photoUrl: (row.photo_url as string | null) ?? null,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string,
-  };
+  return mapItemRow(row);
 }

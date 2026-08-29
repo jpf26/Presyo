@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
+import { invalidateAdminLists } from "@/lib/trpc/invalidate";
 import type { StoreRow } from "@/types/router";
 
 export default function AdminStoresPage() {
@@ -18,8 +19,8 @@ export default function AdminStoresPage() {
   const [copyTo, setCopyTo] = useState("");
 
   const createStore = trpc.stores.create.useMutation({
-    onSuccess: () => {
-      utils.stores.list.invalidate();
+    onSuccess: async () => {
+      await invalidateAdminLists(utils);
       setShowForm(false);
       setName("");
       setAddress("");
@@ -27,9 +28,9 @@ export default function AdminStoresPage() {
   });
 
   const copyPrices = trpc.stores.copyPrices.useMutation({
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       alert(`Copied ${result.copied} prices.`);
-      utils.items.list.invalidate();
+      await invalidateAdminLists(utils);
     },
   });
 

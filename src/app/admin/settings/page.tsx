@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
+import { invalidateAdminLists } from "@/lib/trpc/invalidate";
 import type { StoreRow } from "@/types/router";
 
 export default function AdminSettingsPage() {
@@ -28,7 +29,9 @@ export default function AdminSettingsPage() {
   const [passwordMismatch, setPasswordMismatch] = useState(false);
 
   const updateSettings = trpc.stores.updateSettings.useMutation({
-    onSuccess: () => utils.stores.list.invalidate(),
+    onSuccess: async () => {
+      await invalidateAdminLists(utils, storeId);
+    },
   });
 
   const changeEmail = trpc.auth.changeEmail.useMutation({

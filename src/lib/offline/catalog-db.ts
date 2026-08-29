@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { CatalogItem } from "@/types";
+import { barcodeDigits, barcodeVariants, barcodesMatch } from "@/lib/barcode";
 
 export type CachedCatalog = {
   storeId: string;
@@ -43,7 +44,14 @@ export async function getCachedCatalog(storeId: string) {
 
 export async function lookupCachedBarcode(storeId: string, barcode: string) {
   if (!catalogDb) return null;
-  return catalogDb.items.get([storeId, barcode]);
+  for (const code of barcodeVariants(barcode)) {
+    const hit = await catalogDb.items.get([storeId, code]);
+    if (hit) return hit;
+  }
+  const digits = barcodeDigits(barcode);
+  if (!digits) return null;
+  const items = await catalogDb.items.where("storeId").equals(storeId).toArray();
+  return items.find((i) => barcodesMatch(i.barcode, barcode)) ?? null;
 }
 
 export async function searchCachedByName(storeId: string, query: string) {

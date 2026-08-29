@@ -12,13 +12,21 @@ import { lettersOnly } from "@/lib/staff-name";
 
 export default function StaffLoginPage() {
   const router = useRouter();
+  const utils = trpc.useUtils();
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
 
   const { data: isDemo } = trpc.auth.isDemoMode.useQuery();
 
   const login = trpc.auth.staffLogin.useMutation({
-    onSuccess: () => router.push("/staff/scan"),
+    onSuccess: async () => {
+      try {
+        await utils.catalog.sync.prefetch();
+      } catch {
+        // Scan page will load the catalog.
+      }
+      router.push("/staff/scan");
+    },
   });
 
   const handlePin = (digit: string) => {

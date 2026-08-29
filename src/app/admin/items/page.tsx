@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/Switch";
 import { formatPHP } from "@/lib/format";
+import { invalidateAdminLists } from "@/lib/trpc/invalidate";
 import type { ItemRow } from "@/types/router";
 
 export default function AdminItemsPage() {
@@ -32,8 +33,8 @@ export default function AdminItemsPage() {
   );
 
   const updateItem = trpc.items.update.useMutation({
-    onSuccess: () => {
-      utils.items.list.invalidate();
+    onSuccess: async () => {
+      await invalidateAdminLists(utils, storeId);
       resetForm();
     },
   });
@@ -219,8 +220,8 @@ export default function AdminItemsPage() {
       {adding && (
         <AddItemFlow
           onClose={() => setAdding(false)}
-          onCreated={() => {
-            utils.items.list.invalidate();
+          onCreated={async () => {
+            await invalidateAdminLists(utils, storeId);
             setAdding(false);
           }}
           onAlreadyListed={(item) => {

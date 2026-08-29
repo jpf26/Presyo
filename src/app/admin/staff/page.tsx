@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { lettersOnly } from "@/lib/staff-name";
+import { invalidateAdminLists } from "@/lib/trpc/invalidate";
 import type { StaffRow, StoreRow } from "@/types/router";
 
 const emptyForm = { storeId: "", name: "", pin: "" };
@@ -20,15 +21,15 @@ export default function AdminStaffPage() {
   const [form, setForm] = useState(emptyForm);
 
   const createStaff = trpc.staff.create.useMutation({
-    onSuccess: () => {
-      utils.staff.list.invalidate();
+    onSuccess: async () => {
+      await invalidateAdminLists(utils);
       resetForm();
     },
   });
 
   const updateStaff = trpc.staff.update.useMutation({
-    onSuccess: () => {
-      utils.staff.list.invalidate();
+    onSuccess: async () => {
+      await invalidateAdminLists(utils);
       resetForm();
     },
   });

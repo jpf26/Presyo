@@ -20,7 +20,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { staleTime: 30_000, refetchOnWindowFocus: false },
+          queries: { staleTime: 0, refetchOnMount: "always", refetchOnWindowFocus: true },
         },
       }),
   );

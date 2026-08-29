@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/provider";
 import { BarcodeScanner } from "@/components/staff/BarcodeScanner";
@@ -9,11 +9,10 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { formatPHP } from "@/lib/format";
+import { barcodesMatch } from "@/lib/barcode";
 import {
   cacheCatalog,
   getCachedCatalog,
-  lookupCachedBarcode,
-  searchCachedByName,
   updateCachedQuantity,
 } from "@/lib/offline/catalog-db";
 import type { CatalogItem } from "@/types";
@@ -23,17 +22,19 @@ export default function StaffScanPage() {
   const [online, setOnline] = useState(true);
   const [item, setItem] = useState<CatalogItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
   const [manualBarcode, setManualBarcode] = useState("");
   const [nameQuery, setNameQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<CatalogItem[]>([]);
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [pendingDelta, setPendingDelta] = useState(0);
   const [lastSynced, setLastSynced] = useState<string | null>(null);
   const [flashKey, setFlashKey] = useState(0);
 
   const { data: session, isLoading } = trpc.auth.me.useQuery();
   const syncCatalog = trpc.catalog.sync.useQuery(undefined, {
-    enabled: session?.type === "staff" && online,
+    enabled: session?.type === "staff",
     refetchInterval: online ? 60_000 : false,
+    retry: 1,
   });
 
   const utils = trpc.useUtils();
@@ -42,6 +43,7 @@ export default function StaffScanPage() {
     onSuccess: (updated) => {
       setItem(updated);
       setPendingDelta(0);
+      setCatalog((items) => items.map((i) => (i.id === updated.id ? updated : i)));
       if (session?.type === "staff") {
         updateCachedQuantity(session.storeId, updated.id, updated.quantity ?? 0);
       }
@@ -72,6 +74,7 @@ export default function StaffScanPage() {
 
   useEffect(() => {
     if (syncCatalog.data) {
+      setCatalog(syncCatalog.data.items);
       cacheCatalog(syncCatalog.data).then(() => {
         setLastSynced(syncCatalog.data.syncedAt);
       });
@@ -81,7 +84,9 @@ export default function StaffScanPage() {
   useEffect(() => {
     if (session?.type !== "staff") return;
     getCachedCatalog(session.storeId).then((cached) => {
-      if (cached) setLastSynced(cached.syncedAt);
+      if (!cached) return;
+      setLastSynced(cached.syncedAt);
+      setCatalog((current) => (current.length > 0 ? current : cached.items));
     });
   }, [session]);
 
@@ -90,49 +95,50 @@ export default function StaffScanPage() {
     setError(null);
     setPendingDelta(0);
     setFlashKey((k) => k + 1);
+    setScanning(false);
   }, []);
 
   const lookup = useCallback(
     async (barcode: string) => {
       if (!session || session.type !== "staff") return;
+      const trimmed = barcode.trim();
+      if (!trimmed) return;
+
+      setScanning(false);
       setError(null);
       setPendingDelta(0);
-      setSearchResults([]);
+      setNameQuery("");
+
+      const local = catalog.find((i) => barcodesMatch(i.barcode, trimmed));
+      if (local) {
+        showItem(local);
+        return;
+      }
 
       if (online) {
         try {
-          const found = await utils.items.lookup.fetch({ barcode });
+          const found = await utils.items.lookup.fetch({ barcode: trimmed });
           if (found) {
             showItem(found);
+            setCatalog((items) => (items.some((i) => i.id === found.id) ? items : [...items, found]));
             return;
           }
         } catch {
-          // fall through to cache
+          // fall through
         }
       }
 
-      const cached = await lookupCachedBarcode(session.storeId, barcode);
-      if (cached) {
-        showItem(cached);
-      } else {
-        setItem(null);
-        setError("No item found");
-      }
+      setItem(null);
+      setError("No item found");
     },
-    [session, online, utils.items.lookup, showItem],
+    [session, online, catalog, utils.items.lookup, showItem],
   );
 
-  useEffect(() => {
-    if (!nameQuery || session?.type !== "staff") {
-      setSearchResults([]);
-      return;
-    }
-    const timer = setTimeout(async () => {
-      const results = await searchCachedByName(session.storeId, nameQuery);
-      setSearchResults(results);
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [nameQuery, session]);
+  const searchResults = useMemo(() => {
+    const q = nameQuery.trim().toLowerCase();
+    if (!q) return [];
+    return catalog.filter((i) => i.name.toLowerCase().includes(q)).slice(0, 12);
+  }, [nameQuery, catalog]);
 
   if (isLoading || !session || session.type !== "staff") {
     return (
@@ -168,28 +174,44 @@ export default function StaffScanPage() {
       </header>
 
       <main className="flex flex-1 flex-col gap-3 p-3">
-        <BarcodeScanner onScan={lookup} className="min-h-[52dvh] flex-1" />
-
-        <ItemCard
-          key={flashKey}
-          item={item}
-          error={error}
-          sellRestockEnabled={sellRestockEnabled}
-          pendingDelta={pendingDelta}
-          onDelta={(d) => setPendingDelta((p) => p + d)}
-          onConfirm={() => {
-            if (item && pendingDelta !== 0) {
-              if (online) {
-                updateQty.mutate({ itemId: item.id, delta: pendingDelta });
-              } else {
-                const newQty = Math.max(0, (item.quantity ?? 0) + pendingDelta);
-                setItem({ ...item, quantity: newQty });
-                updateCachedQuantity(session.storeId, item.id, newQty);
-                setPendingDelta(0);
-              }
-            }
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            void utils.catalog.sync.invalidate();
+            setScanning(true);
           }}
-        />
+          className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-6 text-center active:bg-hover"
+        >
+          <Icon name="barcode_scanner" size={44} className="text-primary" />
+          <span className="font-headline text-lg">Scan barcode</span>
+          <span className="text-sm text-on-surface-variant">Tap to open the camera</span>
+        </button>
+
+        {(item || error) && (
+          <ItemCard
+            key={flashKey}
+            item={item}
+            error={error}
+            sellRestockEnabled={sellRestockEnabled}
+            pendingDelta={pendingDelta}
+            onDelta={(d) => setPendingDelta((p) => p + d)}
+            onConfirm={() => {
+              if (item && pendingDelta !== 0) {
+                if (online) {
+                  updateQty.mutate({ itemId: item.id, delta: pendingDelta });
+                } else {
+                  const newQty = Math.max(0, (item.quantity ?? 0) + pendingDelta);
+                  const updated = { ...item, quantity: newQty };
+                  setItem(updated);
+                  setCatalog((items) => items.map((i) => (i.id === item.id ? updated : i)));
+                  updateCachedQuantity(session.storeId, item.id, newQty);
+                  setPendingDelta(0);
+                }
+              }
+            }}
+          />
+        )}
 
         <div className="relative">
           <Icon
@@ -206,13 +228,13 @@ export default function StaffScanPage() {
           {nameQuery && (
             <button
               className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => { setNameQuery(""); setSearchResults([]); }}
+              onClick={() => setNameQuery("")}
             >
               <Icon name="close" size={16} className="text-outline" />
             </button>
           )}
           {searchResults.length > 0 && (
-            <ul className="elevated absolute z-20 mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest">
+            <ul className="elevated absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
               {searchResults.map((r) => (
                 <li key={r.id}>
                   <button
@@ -220,7 +242,6 @@ export default function StaffScanPage() {
                     onClick={() => {
                       showItem(r);
                       setNameQuery("");
-                      setSearchResults([]);
                     }}
                   >
                     <span>
@@ -233,13 +254,19 @@ export default function StaffScanPage() {
               ))}
             </ul>
           )}
+          {nameQuery.trim() && searchResults.length === 0 && catalog.length > 0 && (
+            <p className="mt-1 text-sm text-on-surface-variant">Nothing matched.</p>
+          )}
         </div>
 
         <form
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (manualBarcode.trim()) lookup(manualBarcode.trim());
+            if (manualBarcode.trim()) {
+              lookup(manualBarcode.trim());
+              setManualBarcode("");
+            }
           }}
         >
           <Input
@@ -257,7 +284,32 @@ export default function StaffScanPage() {
             Last sync {new Date(lastSynced).toLocaleString("en-PH")}
           </p>
         )}
+        {syncCatalog.isLoading && catalog.length === 0 && (
+          <p className="text-center text-xs text-on-surface-variant">Loading items...</p>
+        )}
       </main>
+
+      {scanning && (
+        <div className="fixed inset-0 z-[60] flex flex-col bg-inverse-surface pt-safe">
+          <header className="flex h-touch-target shrink-0 items-center justify-between px-3">
+            <p className="font-headline text-base text-surface">Scan the barcode</p>
+            <button
+              type="button"
+              onClick={() => setScanning(false)}
+              className="flex h-10 w-10 items-center justify-center rounded-full text-surface hover:bg-white/10"
+              aria-label="Close scanner"
+            >
+              <Icon name="close" size={22} />
+            </button>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col p-3">
+            <BarcodeScanner
+              onScan={lookup}
+              className="min-h-0 flex-1 rounded-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
