@@ -65,8 +65,8 @@ src/
 ## Design
 
 UI follows the **Presyo** brand:
-- Coral/orange primary (price-tag), warm off-whites, charcoal
-- Green accent only for prices and success
+- Muted burgundy primary (`#7A3B3B`), ivory and warm charcoal
+- Sage accent only for prices and success
 - Nunito throughout, filled icons, compact screens
 - Taglish copy; price is always the hero
 

@@ -42,7 +42,7 @@ export default function AdminSettingsPage() {
             }`}
           >
             <span
-              className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-transform ${
+              className={`absolute top-1 h-6 w-6 rounded-full bg-surface-container-lowest transition-transform ${
                 currentStore?.sellRestockEnabled ? "left-7" : "left-1"
               }`}
             />

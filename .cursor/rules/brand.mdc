@@ -20,9 +20,9 @@ Presyo is the fast, no-fuss way for merchants to put prices on things and for st
 ## Visual Identity
 
 ### Color
-- **Primary color**: a warm, confident color that reads as "price tag" — orange or a deep coral works well (evokes sale tags, warmth, urgency without alarm). Avoid corporate blue — too generic/enterprise.
-- **Secondary/neutral palette**: warm off-whites and charcoal grays rather than stark white/black — softer, less clinical, fits a retail-floor tool rather than a dashboard-heavy SaaS.
-- **Accent**: a single confident accent (e.g., green) reserved specifically for price/success states — confirmed prices, successful scans, stock confirmations. Keep it exclusive to those moments so it retains meaning.
+- **Primary color**: muted burgundy (`#7A3B3B` as a reference point) — carries the warmth and urgency of a price tag without the "clearance rack" feel of orange. Reads as considered and editorial rather than promotional. Avoid corporate blue — too generic/enterprise.
+- **Secondary/neutral palette**: warm charcoal (near-black, not pure `#000`) and soft ivory (warm off-white, not stark `#FFF`) — low-saturation, restrained, fits a sophisticated retail tool rather than a loud dashboard-heavy SaaS.
+- **Accent**: a single muted accent — sage green or muted gold — reserved specifically for price/success states: confirmed prices, successful scans, stock confirmations. Keep it exclusive to those moments so it retains meaning. Avoid bright/saturated versions of either; keep the whole palette low-key and deliberate.
 
 ### Typography
 - A rounded, highly legible sans-serif for UI text — needs to be readable at a glance on a phone screen in a busy store, often in bad lighting.
@@ -43,5 +43,3 @@ Presyo is the fast, no-fuss way for merchants to put prices on things and for st
 Something short that reinforces the "instant answer" promise — e.g., *"Presyo, agad."* ("Price, instantly.") Keep any tagline under 4 words; the name already does most of the work.
 
 ---
-
-**Instruction for Cursor:** Apply this brand consistently across every screen — login, admin dashboard, item table, and especially the staff scan screen. When in doubt between a more "impressive" enterprise-SaaS design choice and a simpler, faster, more local one, choose the simpler one. Presyo's whole value proposition is speed and directness; the UI should never fight that.

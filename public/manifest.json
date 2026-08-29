@@ -4,8 +4,8 @@
   "description": "I-scan. Kita agad ang presyo.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6f1",
-  "theme_color": "#e85a1f",
+  "background_color": "#f4efe6",
+  "theme_color": "#7a3b3b",
   "orientation": "portrait",
   "icons": [
     {

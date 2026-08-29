@@ -13,14 +13,14 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#e85a1f",
+          background: "#7a3b3b",
           borderRadius: 96,
         }}
       >
         <div
           style={{
             fontSize: 280,
-            color: "white",
+            color: "#f4efe6",
             fontWeight: 800,
             lineHeight: 1,
             fontFamily: "ui-rounded, system-ui, sans-serif",

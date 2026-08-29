@@ -13,7 +13,7 @@ const variants: Record<Variant, string> = {
   secondary:
     "bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low",
   ghost: "text-primary hover:bg-surface-container-high",
-  danger: "bg-error text-white hover:bg-error/90",
+  danger: "bg-error text-on-primary hover:bg-error/90",
   success: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
 };
 
