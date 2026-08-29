@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { hasSupabaseConfig } from "@/lib/supabase/env";
 import type {
   CatalogItem,
   Item,
@@ -135,10 +136,7 @@ async function seedStaff() {
 }
 
 export function isDemoMode(): boolean {
-  return (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
+  return !hasSupabaseConfig();
 }
 
 export const demoStore = {

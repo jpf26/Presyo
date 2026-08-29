@@ -1,10 +1,9 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { isDemoMode } from "@/server/db/demo-store";
+import { getSupabaseAnonKey, getSupabaseUrl, hasSupabaseConfig } from "@/lib/supabase/env";
 
 export function createClient() {
-  if (isDemoMode()) return null;
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
+  const url = getSupabaseUrl();
+  const anonKey = getSupabaseAnonKey();
+  if (!hasSupabaseConfig() || !url || !anonKey) return null;
+  return createBrowserClient(url, anonKey);
 }

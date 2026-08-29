@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { data: isDemo } = trpc.auth.isDemoMode.useQuery();
+  const { data: isDemo } = trpc.auth.isDemoMode.useQuery(undefined, { retry: 1 });
 
   const login = trpc.auth.adminLogin.useMutation({
     onSuccess: () => router.push("/admin/dashboard"),
@@ -94,12 +94,20 @@ export default function AdminLoginPage() {
           </Button>
         </form>
 
-        <p className="border-t border-outline-variant/30 pt-4 text-center text-sm text-on-surface-variant">
-          Staff member?{" "}
-          <Link href="/staff/login" className="font-medium text-primary hover:underline">
-            Staff login
-          </Link>
-        </p>
+        <div className="flex flex-col items-center gap-2 border-t border-outline-variant/30 pt-4 text-sm text-on-surface-variant">
+          <p className="text-center">
+            Don&apos;t have an account?{" "}
+            <Link href="/admin/signup" className="font-medium text-primary hover:underline">
+              Sign up
+            </Link>
+          </p>
+          <p className="text-center">
+            Staff?{" "}
+            <Link href="/staff/login" className="font-medium text-primary hover:underline">
+              Staff login
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   );

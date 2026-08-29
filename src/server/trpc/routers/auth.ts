@@ -55,43 +55,82 @@ export const authRouter = router({
         email: z.string().email(),
         password: z.string().min(6),
         organizationName: z.string().min(1),
+        storeName: z.string().min(1).optional(),
       }),
     )
     .mutation(async ({ input }) => {
       if (isDemoMode()) {
         throw new TRPCError({
           code: "BAD_REQUEST",
-          message: "Sign up requires Supabase configuration",
+          message: "Sign up requires Supabase configuration. Use the demo login instead.",
         });
       }
 
       const supabase = await createClient();
       if (!supabase) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
       const { data, error } = await supabase.auth.signUp({
         email: input.email,
         password: input.password,
+        options: { emailRedirectTo: `${appUrl}/admin/login` },
       });
       if (error || !data.user) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: error?.message });
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: error?.message ?? "Could not create account",
+        });
+      }
+
+      if (data.user.identities && data.user.identities.length === 0) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "An account with this email already exists",
+        });
       }
 
       const { createServiceClient } = await import("@/lib/supabase/server");
       const service = createServiceClient();
       if (!service) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const { data: org } = await service
+      const { data: org, error: orgError } = await service
         .from("organizations")
         .insert({ name: input.organizationName })
         .select()
         .single();
+      if (orgError || !org) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: orgError?.message ?? "Could not create organization",
+        });
+      }
 
-      await service.from("admin_profiles").insert({
+      const { error: profileError } = await service.from("admin_profiles").insert({
         id: data.user.id,
         organization_id: org.id,
       });
+      if (profileError) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: profileError.message,
+        });
+      }
 
-      return { success: true };
+      const { error: storeError } = await service.from("stores").insert({
+        organization_id: org.id,
+        name: input.storeName?.trim() || input.organizationName,
+      });
+      if (storeError) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: storeError.message,
+        });
+      }
+
+      return {
+        success: true as const,
+        needsEmailConfirmation: !data.session,
+      };
     }),
 
   adminLogout: publicProcedure.mutation(async () => {

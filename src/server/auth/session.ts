@@ -32,31 +32,47 @@ export async function getSession(): Promise<Session | null> {
     return null;
   }
 
-  const supabase = await createClient();
-  if (!supabase) return null;
+  try {
+    const supabase = await createClient();
+    if (!supabase) return null;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+    const {
+      data: { user },
+    } = await withTimeout(supabase.auth.getUser(), 8_000);
+    if (!user) return null;
 
-  const service = createServiceClient();
-  if (!service) return null;
+    const service = createServiceClient();
+    if (!service) return null;
 
-  const { data: profile } = await service
-    .from("admin_profiles")
-    .select("organization_id")
-    .eq("id", user.id)
-    .single();
+    const { data: profile } = await withTimeout(
+      service
+        .from("admin_profiles")
+        .select("organization_id")
+        .eq("id", user.id)
+        .single(),
+      8_000,
+    );
 
-  if (!profile) return null;
+    if (!profile) return null;
 
-  return {
-    type: "admin",
-    userId: user.id,
-    organizationId: profile.organization_id,
-    email: user.email ?? "",
-  };
+    return {
+      type: "admin",
+      userId: user.id,
+      organizationId: profile.organization_id,
+      email: user.email ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise<T>((_, reject) => {
+      setTimeout(() => reject(new Error("Timed out")), ms);
+    }),
+  ]);
 }
 
 export async function setStaffSession(session: StaffSession) {
