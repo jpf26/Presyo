@@ -6,7 +6,7 @@ import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Logo } from "@/components/brand/Logo";
+import { BrandLoading, Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { lettersOnly } from "@/lib/staff-name";
 
@@ -41,18 +41,14 @@ export default function StaffLoginPage() {
   };
 
   if (sessionPending || session?.type === "staff") {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-neutral">Loading...</p>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm space-y-5">
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-2 text-center">
-          <Logo stacked />
+          <Logo size="lg" tagline />
           <p className="text-sm text-on-surface-variant">Type your name and PIN</p>
         </div>
 
@@ -91,7 +87,7 @@ export default function StaffLoginPage() {
               <button
                 key={key}
                 type="button"
-                className="flex h-14 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-xl font-bold active:bg-hover"
+                className="flex h-14 items-center justify-center rounded-lg bg-surface-container-lowest text-xl font-bold elevated active:bg-hover"
                 onClick={() => (key === "del" ? setPin((p) => p.slice(0, -1)) : handlePin(key))}
               >
                 {key === "del" ? <Icon name="backspace" size={22} /> : key}
@@ -110,9 +106,9 @@ export default function StaffLoginPage() {
           Log in
         </Button>
 
-        <p className="text-center text-sm text-neutral">
+        <p className="text-center text-sm text-on-surface-variant">
           Admin?{" "}
-          <Link href="/admin/login" className="font-medium text-secondary hover:underline">
+          <Link href="/admin/login" className="font-medium text-primary hover:underline">
             Sign in here
           </Link>
         </p>

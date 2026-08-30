@@ -1,34 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { TRPCProvider } from "@/lib/trpc/provider";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Presyo",
-  description: "Scan. See the price.",
+  title: "PriceKo",
+  description: "Scan. Check. Know.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Presyo",
+    title: "PriceKo",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#d97706",
+  themeColor: "#001736",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -37,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} ${jetbrains.variable} h-full`}>
+    <html lang="en" className={`${plusJakarta.variable} ${inter.variable} h-full`}>
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"

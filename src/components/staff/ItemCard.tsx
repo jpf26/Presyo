@@ -41,7 +41,7 @@ export function ItemCard({
   const displayQty = (item.quantity ?? 0) + pendingDelta;
 
   return (
-    <div className="found-flash relative overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+      <div className="found-flash elevated relative overflow-hidden rounded-2xl bg-surface-container-lowest p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="font-price">{formatPHP(item.price)}</p>
         <Badge variant="success">
@@ -50,7 +50,7 @@ export function ItemCard({
         </Badge>
       </div>
 
-      <h2 className="mt-1 text-base text-on-surface">{item.name}</h2>
+      <h2 className="mt-1 font-headline text-lg text-on-surface">{item.name}</h2>
       <p className="mt-0.5 flex items-center gap-1 font-data text-on-surface-variant">
         <Icon name="barcode" size={14} />
         {item.barcode}
@@ -62,7 +62,7 @@ export function ItemCard({
             <p className="font-headline text-2xl leading-none">
               {displayQty}
               {pendingDelta !== 0 && (
-                <span className="ml-1.5 font-data text-sm text-accent">
+                <span className="ml-1.5 font-data text-sm text-secondary">
                   {pendingDelta > 0 ? "+" : ""}
                   {pendingDelta}
                 </span>
@@ -71,14 +71,14 @@ export function ItemCard({
             <span className="font-label-sm text-on-surface-variant">Stocks</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="secondary" className="h-12 w-12 px-0" onClick={() => onDelta(-1)}>
+            <Button variant="outline" className="h-12 w-12 px-0" onClick={() => onDelta(-1)}>
               <Icon name="remove" size={22} />
             </Button>
-            <Button variant="secondary" className="h-12 w-12 px-0" onClick={() => onDelta(1)}>
+            <Button variant="outline" className="h-12 w-12 px-0" onClick={() => onDelta(1)}>
               <Icon name="add" size={22} />
             </Button>
             {pendingDelta !== 0 && (
-              <Button variant="success" onClick={onConfirm} className="ml-1">
+              <Button variant="secondary" onClick={onConfirm} className="ml-1">
                 Done
               </Button>
             )}

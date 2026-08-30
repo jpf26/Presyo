@@ -1,18 +1,18 @@
 import { cn } from "@/lib/utils";
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "success";
+type Variant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
 }
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-700",
-  secondary: "border border-outline bg-surface-container-lowest text-on-surface hover:bg-hover",
-  ghost: "text-secondary hover:bg-hover",
-  danger: "bg-error text-white hover:bg-error/90",
-  success: "bg-accent text-on-accent hover:bg-accent/90",
+  primary: "bg-primary text-on-primary hover:bg-primary-container elevated",
+  secondary: "bg-secondary-container text-on-secondary-container hover:brightness-95 elevated",
+  outline: "border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-hover",
+  ghost: "text-primary hover:bg-surface-container",
+  danger: "bg-error text-on-error hover:bg-error/90",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

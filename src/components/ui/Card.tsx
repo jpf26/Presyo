@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivEl
   return (
     <div
       className={cn(
-        "rounded-2xl border border-outline-variant bg-surface-container-lowest p-4",
+        "elevated rounded-2xl bg-surface-container-lowest p-4",
         className,
       )}
       {...props}

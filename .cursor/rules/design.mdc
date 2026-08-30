@@ -1,108 +1,102 @@
 ---
+name: PriceKo Brand
 colors:
-  surface: '#fdf9f0'
-  surface-dim: '#dddad1'
-  surface-bright: '#fdf9f0'
+  surface: '#fbf9f8'
+  surface-dim: '#dbd9d9'
+  surface-bright: '#fbf9f8'
   surface-container-lowest: '#ffffff'
-  surface-container-low: '#f7f3ea'
-  surface-container: '#f1eee5'
-  surface-container-high: '#ece8df'
-  surface-container-highest: '#e6e2d9'
-  on-surface: '#1c1c17'
-  on-surface-variant: '#554336'
-  inverse-surface: '#31312b'
-  inverse-on-surface: '#f4f0e7'
-  outline: '#887364'
-  outline-variant: '#dbc2b0'
-  surface-tint: '#904d00'
-  primary: '#8d4b00'
+  surface-container-low: '#f5f3f3'
+  surface-container: '#efeded'
+  surface-container-high: '#eae8e7'
+  surface-container-highest: '#e4e2e2'
+  on-surface: '#1b1c1c'
+  on-surface-variant: '#43474e'
+  inverse-surface: '#303030'
+  inverse-on-surface: '#f2f0f0'
+  outline: '#74777f'
+  outline-variant: '#c4c6d0'
+  surface-tint: '#455f8a'
+  primary: '#001736'
   on-primary: '#ffffff'
-  primary-container: '#b15f00'
-  on-primary-container: '#fffbff'
-  inverse-primary: '#ffb77d'
-  secondary: '#625d5b'
+  primary-container: '#0d2c54'
+  on-primary-container: '#7a94c2'
+  inverse-primary: '#adc7f8'
+  secondary: '#845400'
   on-secondary: '#ffffff'
-  secondary-container: '#e9e1dd'
-  on-secondary-container: '#686361'
-  tertiary: '#904821'
+  secondary-container: '#ffad2f'
+  on-secondary-container: '#6c4400'
+  tertiary: '#3a0000'
   on-tertiary: '#ffffff'
-  tertiary-container: '#af5f36'
-  on-tertiary-container: '#fffbff'
+  tertiary-container: '#610001'
+  on-tertiary-container: '#ff5c49'
   error: '#ba1a1a'
   on-error: '#ffffff'
   error-container: '#ffdad6'
   on-error-container: '#93000a'
-  primary-fixed: '#ffdcc3'
-  primary-fixed-dim: '#ffb77d'
-  on-primary-fixed: '#2f1500'
-  on-primary-fixed-variant: '#6e3900'
-  secondary-fixed: '#e9e1dd'
-  secondary-fixed-dim: '#ccc5c2'
-  on-secondary-fixed: '#1e1b19'
-  on-secondary-fixed-variant: '#4a4643'
-  tertiary-fixed: '#ffdbcc'
-  tertiary-fixed-dim: '#ffb693'
-  on-tertiary-fixed: '#351000'
-  on-tertiary-fixed-variant: '#76330d'
-  background: '#fdf9f0'
-  on-background: '#1c1c17'
-  surface-variant: '#e6e2d9'
-  surface-cream: '#FDF9F0'
-  ink-espresso: '#1C1917'
-  accent-amber: '#D97706'
-  border-clay: '#E7E0D2'
-  success-emerald: '#065F46'
-  error-crimson: '#991B1B'
+  primary-fixed: '#d6e3ff'
+  primary-fixed-dim: '#adc7f8'
+  on-primary-fixed: '#001b3d'
+  on-primary-fixed-variant: '#2c4770'
+  secondary-fixed: '#ffddb5'
+  secondary-fixed-dim: '#ffb958'
+  on-secondary-fixed: '#2a1800'
+  on-secondary-fixed-variant: '#643f00'
+  tertiary-fixed: '#ffdad5'
+  tertiary-fixed-dim: '#ffb4a9'
+  on-tertiary-fixed: '#410000'
+  on-tertiary-fixed-variant: '#920404'
+  background: '#fbf9f8'
+  on-background: '#1b1c1c'
+  surface-variant: '#e4e2e2'
 typography:
   display-lg:
-    fontFamily: Hanken Grotesk
+    fontFamily: Plus Jakarta Sans
     fontSize: 48px
-    fontWeight: '800'
+    fontWeight: '700'
     lineHeight: 56px
     letterSpacing: -0.02em
   headline-lg:
-    fontFamily: Hanken Grotesk
+    fontFamily: Plus Jakarta Sans
     fontSize: 32px
     fontWeight: '700'
     lineHeight: 40px
-    letterSpacing: -0.01em
   headline-lg-mobile:
-    fontFamily: Hanken Grotesk
-    fontSize: 24px
+    fontFamily: Plus Jakarta Sans
+    fontSize: 28px
     fontWeight: '700'
+    lineHeight: 36px
+  headline-md:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 24px
+    fontWeight: '600'
     lineHeight: 32px
-  title-md:
-    fontFamily: Hanken Grotesk
+  title-lg:
+    fontFamily: Plus Jakarta Sans
     fontSize: 20px
     fontWeight: '600'
     lineHeight: 28px
   body-lg:
-    fontFamily: Hanken Grotesk
+    fontFamily: Inter
     fontSize: 18px
     fontWeight: '400'
     lineHeight: 28px
   body-md:
-    fontFamily: Hanken Grotesk
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: '400'
     lineHeight: 24px
   label-md:
-    fontFamily: JetBrains Mono
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: '600'
     lineHeight: 20px
-    letterSpacing: 0.05em
+    letterSpacing: 0.01em
   label-sm:
-    fontFamily: JetBrains Mono
+    fontFamily: Inter
     fontSize: 12px
     fontWeight: '500'
     lineHeight: 16px
     letterSpacing: 0.02em
-  data-mono:
-    fontFamily: JetBrains Mono
-    fontSize: 14px
-    fontWeight: '400'
-    lineHeight: 20px
 rounded:
   sm: 0.25rem
   DEFAULT: 0.5rem
@@ -111,66 +105,79 @@ rounded:
   xl: 1.5rem
   full: 9999px
 spacing:
+  base: 8px
   xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 40px
-  gutter: 24px
+  sm: 12px
+  md: 24px
+  lg: 48px
+  gutter: 16px
   margin-mobile: 16px
   margin-desktop: 32px
+  max-width: 1200px
 ---
 
 ## Brand & Style
-The design system evolves into a high-clarity, high-contrast aesthetic that maintains the artisanal heritage of its predecessor while shifting into a bright, daylight environment. The brand personality is **sophisticated, transparent, and established**, evoking the feeling of a premium physical storefront or a high-end stationery set.
 
-The design style is **Corporate Modern** with a **Minimalist** focus on readability. It utilizes a "Parchment & Espresso" foundation to ensure maximum accessibility and reduced cognitive load for merchants. The visual response is one of warmth and unwavering reliability, where vibrant Amber accents act as precise functional triggers against a clean, warm background.
+The design system is built on a foundation of **Utility-Focused Professionalism** with a **Friendly, Trustworthy** tone. It aims to empower consumers by providing clear, accessible price information. The visual direction is a blend of **Corporate Modernism** and **Tactile Minimalism**, utilizing a clean aesthetic that feels established yet approachable. 
+
+The system prioritizes high legibility and immediate information hierarchy, reflecting the brand's core mission: Scan, Check, Know. The emotional response is one of reliability and domestic warmth, avoiding the coldness often found in fintech by using a soft cream base and rounded geometric shapes.
 
 ## Colors
-The color palette transitions from "Burnished Earth" to a "Sun-Drenched Tuscan" theme. The default mode is **Light**, optimized for high-glare environments and extreme legibility.
 
-- **Primary (Amber - #D97706):** A high-contrast, vibrant amber used exclusively for primary calls to action, active indicators, and critical focus states. 
-- **Neutral/Background (Parchment - #FDF9F0):** The primary surface color. It is a soft cream that provides a high-contrast base for text without the harsh eye strain of pure #FFFFFF.
-- **On-Surface (Espresso - #1C1917):** A deep, near-black brown used for all body text and primary headings to exceed WCAG AAA contrast requirements.
-- **Secondary (Earthy Umber - #78350F):** Used for secondary actions and subtle branding elements.
-- **Tertiary/Borders (Clay - #E7E0D2):** A muted, slightly darker cream used for container strokes and divider lines to define space without introducing heavy visual weight.
+The palette is derived directly from the PriceKo visual identity to ensure instant brand recognition.
+
+- **Primary (Deep Navy):** Used for core branding, primary typography, and navigation elements. It provides the "professional" weight of the system.
+- **Secondary (Amber/Yellow):** Reserved for highlights, secondary actions, and "savings" related indicators. It adds a warm, inviting glow.
+- **Accent/Alert (Vibrant Red):** Used sparingly for critical alerts, price drops, or primary calls to action that require immediate attention.
+- **Background (Cream/Off-White):** A soft, eye-pleasing alternative to pure white that reduces glare and enhances the friendly, approachable feel.
+- **Neutral (Charcoal):** Used for body text and subtle borders to maintain high readability without the harshness of pure black.
 
 ## Typography
-The typography strategy prioritizes absolute clarity for financial and inventory management.
 
-**Hanken Grotesk** serves as the primary typeface for all narrative content. Its geometric clarity combined with humanist details provides a modern yet approachable feel. Display and headline levels should use bold weights to create a clear information hierarchy against the light background.
+The typography pairs **Plus Jakarta Sans** for headlines with **Inter** for functional text. 
 
-**JetBrains Mono** is the technical backbone. It is strictly reserved for data visualization, code-like strings (SKUs, Tracking Numbers), and labels. The monospaced nature ensures that columns of numbers remain perfectly aligned, aiding in quick scanning of ledger-style layouts.
+- **Headlines:** Use Plus Jakarta Sans to inject personality. Its soft, geometric curves mirror the logo's friendly nature.
+- **Body & Data:** Inter is used for its exceptional legibility in data-heavy environments, such as price lists and comparison tables.
+- **Mobile Scaling:** For displays and large headlines, size is reduced by 12.5% on mobile to maintain vertical rhythm while preventing awkward line breaks.
+- **Emphasis:** High-value price points should always use a Semi-Bold or Bold weight to ensure they are the first thing a user sees.
 
 ## Layout & Spacing
-The layout follows a **Fixed Grid** approach for desktop dashboards to ensure that complex merchant tools remain predictable across different browser sizes. On mobile, the system shifts to a **Fluid Grid**.
 
-- **Structure:** A 12-column grid is utilized for the main content area, typically paired with a 280px fixed-width sidebar for navigation.
-- **Rhythm:** An 8px baseline grid ensures vertical consistency.
-- **Adaptation:** On mobile (below 768px), margins reduce to 16px, and columns reflow to a single stack. On tablets, margins increase to 24px, and the sidebar typically collapses into a drawer.
+This design system utilizes a **8px incremental grid** to ensure mathematical harmony across all components.
+
+- **Grid System:** A 12-column fluid grid for desktop and tablet, collapsing to a single column for mobile. 
+- **Margins:** 16px safe-area margins for mobile devices; 32px for desktop.
+- **Density:** The layout favors "Comfortable" density. Whitespace is used intentionally to separate different product categories and prevent "information overload," which is common in utility apps.
+- **Vertical Rhythm:** Components are separated by `md` (24px) spacing units to provide clear visual breathing room between functional blocks.
 
 ## Elevation & Depth
-In this light-mode system, depth is conveyed through **Tonal Layers** and **Low-Contrast Outlines** rather than heavy shadows.
 
-- **Layers:** The background is the lowest tier (#FDF9F0). Elevated components like cards and modals use a pure white surface (#FFFFFF) to pop against the parchment background.
-- **Outlines:** Containers are defined by 1px borders using `#E7E0D2`. This creates a crisp, architectural feel.
-- **Shadows:** Use extremely soft, tinted shadows for high-elevation elements like dropdowns or active modals. Shadow color should be a semi-transparent espresso: `0px 10px 30px rgba(28, 25, 23, 0.08)`.
-- **Focus:** Active input states use a 2px Amber (#D97706) ring to provide unmistakable visual feedback.
+Visual hierarchy is achieved through a combination of **Tonal Layering** and **Soft Ambient Shadows**.
+
+- **Surface Tiers:** The base layer is the Cream background. Primary cards and containers sit one level above in pure White (#FFFFFF) to create a subtle but clear distinction.
+- **Shadows:** Use extremely soft, low-opacity shadows for interactive elements like cards and buttons. Shadows should have a slight Deep Navy (#0D2C54) tint at 4-6% opacity to keep them integrated with the brand palette.
+- **Interaction:** On hover or press, elevation should increase slightly, simulated by a more pronounced but still diffused shadow (e.g., 8px Y-offset, 16px blur).
 
 ## Shapes
-The shape language is **Rounded**, maintaining a balance between professional rigor and modern accessibility.
 
-- **Standard Components:** Buttons, input fields, and standard cards use a 0.5rem (8px) radius.
-- **Large Containers:** Modals and large dashboard cards use a 1rem (16px) radius to distinguish them as major layout sections.
-- **Badges:** All status indicators (e.g., "Shipped", "Pending") use a pill-shaped radius (full) to separate them visually from action-oriented buttons.
+The shape language is **Rounded**, echoing the friendly "PriceKo" wordmark and the rounded-square icon container.
+
+- **Standard Radius:** 8px (0.5rem) for most buttons, inputs, and small cards.
+- **Large Radius:** 16px (1rem) for main content containers and featured product cards.
+- **Pill Shapes:** Used exclusively for tags, badges (e.g., "On Sale"), and search bars to distinguish them from structural elements.
+- **Icons:** Should feature rounded terminals and a consistent 2px stroke weight to match the "utility-friendly" aesthetic.
 
 ## Components
+
 - **Buttons:** 
-    - **Primary:** Solid Amber (#D97706) with Espresso text (#1C1917) for maximum visibility.
-    - **Secondary:** Outlined with a 1px Espresso border and Espresso text.
-- **Chips & Tags:** Use a pill shape with a light-tinted background (10% opacity) of the semantic color and a dark-colored label for contrast.
-- **List Items:** Separated by 1px dividers in `#E7E0D2`. Hover states should use a subtle shift to a slightly darker cream (#F5F0E5).
-- **Checkboxes & Radios:** Use the primary Amber for the selected state. The unselected state should be a 1px Espresso outline.
-- **Input Fields:** A 1px border in `#E7E0D2` against a white (#FFFFFF) background. Labels should use `label-md` in Espresso.
-- **Cards:** Background is pure White (#FFFFFF). Every card must have a 1px border in `#E7E0D2` to ensure clear definition against the parchment background.
-- **Sidebar:** Uses a slightly darker cream than the main background to ground the navigation. Active states are indicated by an Amber leading-edge bar.
+  - *Primary:* Deep Navy background with White text. 8px corner radius.
+  - *Secondary:* Amber background with Deep Navy text for high-visibility utility actions.
+  - *Tertiary:* Ghost style (outline or text-only) for low-priority actions.
+- **Inputs:** 
+  - Standard fields use a 1px Neutral border on a White background. Focus state switches the border to Primary Navy with a subtle 2px outer glow.
+- **Cards:** 
+  - Product cards should be White with an 8px shadow and 16px corner radius. Price information should be the largest text element on the card.
+- **Chips & Badges:**
+  - Use the Secondary Amber for "Savings" or "Best Value" tags. Use the Accent Red for "Price Alert" or "Urgent" notices.
+- **The "Price Bar":**
+  - A unique component used at the bottom of product views, utilizing a Deep Navy background with the Secondary Amber for the "Compare" or "Scan" action button.

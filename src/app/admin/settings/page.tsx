@@ -54,15 +54,15 @@ export default function AdminSettingsPage() {
   });
 
   return (
-    <div className="space-y-3 pb-20 md:pb-4">
-      <h1 className="font-headline text-xl">Settings</h1>
-      <p className="text-sm text-neutral">{currentStore?.name}</p>
+    <div className="space-y-6 pb-20 md:pb-4">
+      <h1 className="font-headline text-2xl">Settings</h1>
+      <p className="text-sm text-on-surface-variant">{currentStore?.name}</p>
 
       <Card>
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-headline font-bold">Count stocks</h2>
-            <p className="mt-0.5 text-sm text-neutral">
+            <p className="mt-0.5 text-sm text-on-surface-variant">
               Staff can change the quantity when they scan.
             </p>
           </div>
@@ -79,7 +79,7 @@ export default function AdminSettingsPage() {
 
       <Card>
         <h2 className="font-headline font-bold">Change email</h2>
-        <p className="mt-0.5 text-sm text-neutral">Now: {currentEmail || "—"}</p>
+        <p className="mt-0.5 text-sm text-on-surface-variant">Now: {currentEmail || "—"}</p>
         <form
           className="mt-3 space-y-2.5"
           onSubmit={(e) => {
@@ -110,7 +110,7 @@ export default function AdminSettingsPage() {
           {changeEmail.error && (
             <p className="text-sm text-error">{changeEmail.error.message}</p>
           )}
-          {emailDone && <p className="text-sm text-accent">{emailDone}</p>}
+          {emailDone && <p className="text-sm text-primary">{emailDone}</p>}
           <Button type="submit" disabled={changeEmail.isPending}>
             Update email
           </Button>
@@ -167,7 +167,7 @@ export default function AdminSettingsPage() {
           {changePassword.error && (
             <p className="text-sm text-error">{changePassword.error.message}</p>
           )}
-          {passwordDone && <p className="text-sm text-accent">{passwordDone}</p>}
+          {passwordDone && <p className="text-sm text-primary">{passwordDone}</p>}
           <Button type="submit" disabled={changePassword.isPending}>
             Update password
           </Button>

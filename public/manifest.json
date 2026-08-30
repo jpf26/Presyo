@@ -1,18 +1,24 @@
 {
-  "name": "Presyo",
-  "short_name": "Presyo",
-  "description": "Scan. See the price.",
+  "name": "PriceKo",
+  "short_name": "PriceKo",
+  "description": "Scan. Check. Know.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fdf9f0",
-  "theme_color": "#d97706",
+  "background_color": "#fbf9f8",
+  "theme_color": "#001736",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon",
-      "sizes": "512x512",
+      "src": "/brand/priceko-mark.png",
+      "sizes": "434x434",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/priceko-mark.png",
+      "sizes": "434x434",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

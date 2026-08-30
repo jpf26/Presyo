@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc/provider";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StoreProvider, useSelectedStore } from "@/components/admin/StoreContext";
+import { BrandLoading } from "@/components/brand/Logo";
 
 function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -44,11 +45,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   }
 
   if (sessionPending || storesLoading || !session || session.type !== "admin") {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-neutral">Loading...</p>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   return (

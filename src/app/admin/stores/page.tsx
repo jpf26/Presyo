@@ -35,9 +35,9 @@ export default function AdminStoresPage() {
   });
 
   return (
-    <div className="space-y-3 pb-20 md:pb-4">
+    <div className="space-y-6 pb-20 md:pb-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-headline text-xl">Stores</h1>
+        <h1 className="font-headline text-2xl">Stores</h1>
         <Button onClick={() => setShowForm(true)}>
           <Icon name="add" size={18} /> Add store
         </Button>
@@ -56,7 +56,7 @@ export default function AdminStoresPage() {
             <Input placeholder="Address (optional)" value={address} onChange={(e) => setAddress(e.target.value)} />
             <div className="flex gap-2">
               <Button type="submit">Add</Button>
-              <Button type="button" variant="secondary" onClick={() => setShowForm(false)}>
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                 Cancel
               </Button>
             </div>
@@ -68,7 +68,7 @@ export default function AdminStoresPage() {
         {stores.map((store: StoreRow) => (
           <Card key={store.id}>
             <h2 className="font-headline text-base font-bold">{store.name}</h2>
-            {store.address && <p className="mt-0.5 text-sm text-neutral">{store.address}</p>}
+            {store.address && <p className="mt-0.5 text-sm text-on-surface-variant">{store.address}</p>}
             <p className="mt-2 text-sm text-on-surface-variant">
               Stocks:{" "}
               <span className="font-semibold text-on-surface">
@@ -86,7 +86,7 @@ export default function AdminStoresPage() {
             <div>
               <label className="mb-1 block font-label-sm text-on-surface">From</label>
               <select
-                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
+                className="field-focus rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyFrom}
                 onChange={(e) => setCopyFrom(e.target.value)}
               >
@@ -99,7 +99,7 @@ export default function AdminStoresPage() {
             <div>
               <label className="mb-1 block font-label-sm text-on-surface">To</label>
               <select
-                className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
+                className="field-focus rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2"
                 value={copyTo}
                 onChange={(e) => setCopyTo(e.target.value)}
               >

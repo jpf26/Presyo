@@ -65,9 +65,9 @@ export default function AdminStaffPage() {
   }
 
   return (
-    <div className="space-y-3 pb-20 md:pb-4">
+    <div className="space-y-6 pb-20 md:pb-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-headline text-xl">Staff</h1>
+        <h1 className="font-headline text-2xl">Staff</h1>
         <Button onClick={() => { resetForm(); setShowForm(true); }}>
           <Icon name="add" size={18} /> Add staff
         </Button>
@@ -78,7 +78,7 @@ export default function AdminStaffPage() {
           <form className="space-y-2.5" onSubmit={handleSubmit}>
             <h2 className="font-headline font-bold">{editing ? "Edit staff" : "Add staff"}</h2>
             <select
-              className="min-h-touch-target w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3"
+              className="field-focus min-h-touch-target w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3"
               value={form.storeId}
               onChange={(e) => setForm({ ...form, storeId: e.target.value })}
               required
@@ -116,7 +116,7 @@ export default function AdminStaffPage() {
               <Button type="submit" disabled={mutation.isPending}>
                 {editing ? "Save" : "Add"}
               </Button>
-              <Button type="button" variant="secondary" onClick={resetForm}>
+              <Button type="button" variant="outline" onClick={resetForm}>
                 Cancel
               </Button>
             </div>
@@ -152,7 +152,7 @@ export default function AdminStaffPage() {
             ))}
             {staff.length === 0 && (
               <tr>
-                <td colSpan={3} className="px-3 py-8 text-center text-neutral">
+                <td colSpan={3} className="px-3 py-8 text-center text-on-surface-variant">
                   No staff yet.
                 </td>
               </tr>

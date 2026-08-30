@@ -75,7 +75,7 @@ export function AddItemFlow({
             value={manualBarcode}
             onChange={(e) => setManualBarcode(e.target.value)}
           />
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="outline">
             Next
           </Button>
         </form>
@@ -83,7 +83,7 @@ export function AddItemFlow({
 
       {barcode && (
         <div className="absolute inset-0 z-10 flex items-start justify-center bg-inverse-surface/50 p-4 pt-16">
-          <div className="elevated w-full max-w-sm rounded-2xl border border-outline-variant bg-surface-container-lowest p-4">
+          <div className="elevated w-full max-w-sm rounded-2xl bg-surface-container-lowest p-4">
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-headline text-lg">New item</h3>
@@ -136,7 +136,7 @@ export function AddItemFlow({
                 <Button type="submit" disabled={createItem.isPending} className="flex-1">
                   Save item
                 </Button>
-                <Button type="button" variant="secondary" onClick={onClose}>
+                <Button type="button" variant="outline" onClick={onClose}>
                   Cancel
                 </Button>
               </div>

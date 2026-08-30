@@ -1,4 +1,4 @@
-const CACHE_NAME = "presyo-v6";
+const CACHE_NAME = "priceko-v1";
 const STATIC_ASSETS = ["/manifest.json", "/staff/scan", "/staff/login", "/zxing_reader.wasm"];
 
 self.addEventListener("install", (event) => {

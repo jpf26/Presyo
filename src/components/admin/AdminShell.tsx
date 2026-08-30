@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/Icon";
+import { Logo } from "@/components/brand/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { trpc } from "@/lib/trpc/provider";
@@ -34,15 +35,16 @@ export function AdminShell({
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="fixed top-0 z-50 flex h-touch-target w-full items-center justify-between border-b border-outline-variant bg-surface px-4 pt-safe md:px-6">
-        <Link href="/admin/dashboard" className="font-headline text-lg text-secondary">
-          Presyo
+      <header className="fixed top-0 z-50 flex h-touch-target w-full items-center justify-between border-b border-outline-variant bg-surface px-4 pt-safe md:px-8">
+        <Link href="/admin/dashboard" className="flex items-center gap-2" aria-label="PriceKo home">
+          <Logo variant="mark" size="sm" />
+          <Logo variant="wordmark" size="sm" className="hidden sm:inline-flex" />
         </Link>
         <div className="flex items-center gap-2">
           <select
             value={storeId}
             onChange={(e) => onStoreChange(e.target.value)}
-            className="max-w-[180px] truncate rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-1 font-data text-sm"
+            className="field-focus max-w-[180px] truncate rounded-lg border border-outline-variant bg-surface-container-lowest px-2 py-1 font-data text-sm"
           >
             {stores.map((s) => (
               <option key={s.id} value={s.id}>
@@ -72,7 +74,7 @@ export function AdminShell({
                     className={cn(
                       "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                       active
-                        ? "bg-surface-container-lowest text-on-surface"
+                        ? "bg-surface-container-lowest text-primary"
                         : "text-on-surface-variant hover:bg-hover",
                     )}
                   >
@@ -87,7 +89,7 @@ export function AdminShell({
             })}
           </ul>
         </nav>
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1200px] flex-1 p-4 md:p-8">{children}</main>
       </div>
 
       <nav className="fixed bottom-0 flex h-[64px] w-full items-center justify-around border-t border-outline-variant bg-surface-container-low pb-safe md:hidden">

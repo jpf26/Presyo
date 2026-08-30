@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { formatPHP } from "@/lib/format";
 import { barcodesMatch } from "@/lib/barcode";
+import { BrandLoading, Logo } from "@/components/brand/Logo";
+import { PriceBar } from "@/components/ui/PriceBar";
 import {
   cacheCatalog,
   getCachedCatalog,
@@ -148,25 +150,24 @@ export default function StaffScanPage() {
   }, [nameQuery, catalog]);
 
   if (sessionPending || !session || session.type !== "staff") {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-neutral">Loading...</p>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   const sellRestockEnabled = session.sellRestockEnabled;
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-safe">
-      <header className="sticky top-0 z-50 flex h-touch-target items-center justify-between border-b border-outline-variant bg-surface px-3 pt-safe">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-on-surface">{session.storeName}</p>
-          <p className="truncate text-xs text-neutral">{session.staffName}</p>
+    <div className="flex min-h-screen flex-col bg-background pb-[calc(5.5rem+env(safe-area-inset-bottom))]">
+      <header className="sticky top-0 z-50 flex h-touch-target items-center justify-between border-b border-outline-variant bg-surface px-4 pt-safe">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <Logo variant="mark" size="sm" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-on-surface">{session.storeName}</p>
+            <p className="truncate text-xs text-on-surface-variant">{session.staffName}</p>
+          </div>
         </div>
         <div className="flex items-center gap-1.5">
           {!online && (
-            <span className="rounded-full bg-surface-container px-2 py-0.5 text-xs font-medium text-on-surface-variant">
+            <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-label-sm text-on-surface-variant">
               Offline
             </span>
           )}
@@ -180,20 +181,14 @@ export default function StaffScanPage() {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-3 p-3">
-        <button
-          type="button"
-          onClick={() => {
-            setError(null);
-            void utils.catalog.sync.invalidate();
-            setScanning(true);
-          }}
-          className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-6 text-center active:bg-hover"
-        >
-          <Icon name="barcode_scanner" size={44} className="text-primary" />
-          <span className="font-headline text-lg">Scan barcode</span>
-          <span className="text-sm text-on-surface-variant">Tap to open the camera</span>
-        </button>
+      <main className="flex flex-1 flex-col gap-6 p-4">
+        {!item && !error && (
+          <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+            <Logo variant="mark" size="lg" />
+            <p className="font-headline text-2xl text-primary">Scan the barcode</p>
+            <p className="text-sm text-on-surface-variant">See the price. Done.</p>
+          </div>
+        )}
 
         {(item || error) && (
           <ItemCard
@@ -228,8 +223,8 @@ export default function StaffScanPage() {
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline"
             />
             <Input
-              placeholder="Search by name..."
-              className="pl-10"
+              placeholder="Search by name"
+              className="rounded-full pl-10"
               value={nameQuery}
               onChange={(e) => setNameQuery(e.target.value)}
             />
@@ -244,7 +239,7 @@ export default function StaffScanPage() {
             )}
           </div>
           {searchResults.length > 0 && (
-            <ul className="elevated absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
+            <ul className="elevated absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-2xl bg-surface-container-lowest">
               {searchResults.map((r) => (
                 <li key={r.id}>
                   <button
@@ -265,7 +260,7 @@ export default function StaffScanPage() {
             </ul>
           )}
           {nameQuery.trim() && searchResults.length === 0 && !syncCatalog.isLoading && (
-            <p className="elevated absolute z-20 mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface-variant">
+            <p className="elevated absolute z-20 mt-1 w-full rounded-2xl bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface-variant">
               Nothing matched.
             </p>
           )}
@@ -286,7 +281,7 @@ export default function StaffScanPage() {
             value={manualBarcode}
             onChange={(e) => setManualBarcode(e.target.value)}
           />
-          <Button type="submit" variant="secondary">
+          <Button type="submit" variant="outline">
             Look up
           </Button>
         </form>
@@ -301,14 +296,24 @@ export default function StaffScanPage() {
         )}
       </main>
 
+      <PriceBar
+        title={item ? formatPHP(item.price) : "Scan the barcode"}
+        subtitle={item ? item.name : "See the price"}
+        onAction={() => {
+          setError(null);
+          void utils.catalog.sync.invalidate();
+          setScanning(true);
+        }}
+      />
+
       {scanning && (
         <div className="fixed inset-0 z-[60] flex flex-col bg-inverse-surface pt-safe">
           <header className="flex h-touch-target shrink-0 items-center justify-between px-3">
-            <p className="font-headline text-base text-surface">Scan the barcode</p>
+            <p className="font-headline text-base text-inverse-on-surface">Scan the barcode</p>
             <button
               type="button"
               onClick={() => setScanning(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-surface hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-inverse-on-surface hover:bg-white/10"
               aria-label="Close scanner"
             >
               <Icon name="close" size={22} />

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Logo } from "@/components/brand/Logo";
+import { BrandLoading, Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 
 export default function AdminLoginPage() {
@@ -30,18 +30,14 @@ export default function AdminLoginPage() {
   });
 
   if (sessionPending || session?.type === "admin") {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <p className="text-neutral">Loading...</p>
-      </div>
-    );
+    return <BrandLoading />;
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
-      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6">
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8">
+      <div className="elevated flex w-full max-w-[400px] flex-col gap-6 rounded-2xl bg-surface-container-lowest p-6">
         <div className="flex flex-col items-center gap-2 text-center">
-          <Logo stacked />
+          <Logo size="lg" tagline />
         </div>
 
         {isDemo && (

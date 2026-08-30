@@ -92,9 +92,9 @@ export default function AdminItemsPage() {
   }
 
   return (
-    <div className="space-y-3 pb-20 md:pb-4">
+    <div className="space-y-6 pb-20 md:pb-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-headline text-xl">Items</h1>
+        <h1 className="font-headline text-2xl">Items</h1>
         <Button onClick={() => { resetForm(); setAdding(true); }}>
           <Icon name="add" size={18} /> Add item
         </Button>
@@ -103,8 +103,8 @@ export default function AdminItemsPage() {
       <div className="relative">
         <Icon name="search" size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
         <Input
-          placeholder="Search items..."
-          className="pl-10"
+          placeholder="Search items"
+          className="rounded-full pl-10"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -156,7 +156,7 @@ export default function AdminItemsPage() {
             )}
             <div className="flex gap-2">
               <Button type="submit">Save</Button>
-              <Button type="button" variant="secondary" onClick={resetForm}>
+              <Button type="button" variant="outline" onClick={resetForm}>
                 Cancel
               </Button>
             </div>
@@ -177,14 +177,14 @@ export default function AdminItemsPage() {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={4} className="px-3 py-8 text-center text-neutral">
+                <td colSpan={4} className="px-3 py-8 text-center text-on-surface-variant">
                   Loading...
                 </td>
               </tr>
             )}
             {!isLoading && filtered.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-3 py-8 text-center text-neutral">
+                <td colSpan={4} className="px-3 py-8 text-center text-on-surface-variant">
                   {search ? "Nothing matched." : "No items yet. Add one to start."}
                 </td>
               </tr>

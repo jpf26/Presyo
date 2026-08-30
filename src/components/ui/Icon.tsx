@@ -11,7 +11,7 @@ export function Icon({
 }) {
   return (
     <span
-      className={cn("material-symbols-outlined filled", className)}
+      className={cn("material-symbols-outlined", className)}
       style={{ fontSize: size, width: size, height: size }}
       aria-hidden
     >

@@ -1,10 +1,10 @@
-# Presyo — Brand Definition
+# PriceKo — Brand Definition
 
 ## Name & Meaning
-**Presyo** — Tagalog for "price." Chosen for instant local recognition: any Filipino merchant or staff member understands what the app does the moment they hear the name. No translation layer, no explaining — it just *is* the price.
+**PriceKo** — "Price" + *ko* (Tagalog for "my"). Reads naturally as "my price," giving merchants a sense of ownership over their pricing while staying instantly understandable to an English-speaking audience too. Local flavor without requiring translation.
 
 ## Positioning
-Presyo is the fast, no-fuss way for merchants to put prices on things and for staff to find them. It's built for the realities of Philippine retail: sari-sari stores, small shops, multi-branch merchants who need something dead simple that works even when the internet doesn't. It is not trying to be an enterprise inventory system — it's a focused tool that does one job extremely well: scan, see the price, done.
+PriceKo is the fast, no-fuss way for merchants to put prices on things and for staff to find them. It's built for the realities of Philippine retail: sari-sari stores, small shops, multi-branch merchants who need something dead simple that works even when the internet doesn't. It is not trying to be an enterprise inventory system — it's a focused tool that does one job extremely well: scan, see the price, done.
 
 ## Brand Personality
 - **Direct** — no jargon, no unnecessary steps. Say the price, show the price.
@@ -16,12 +16,3 @@ Presyo is the fast, no-fuss way for merchants to put prices on things and for st
 - Plain language, short sentences. All UI copy in English — clear and direct, no jargon.
 - Instructional copy should read like a helpful coworker, not a manual: "Scan the barcode" over "Please proceed to scan the barcode."
 - Never over-explain. If a screen needs a paragraph to describe it, the screen is too complicated — simplify the UI instead of writing more copy.
-
-## UI Principles (brand → product)
-- **One job per screen.** The staff scan screen does one thing — show the price. Resist adding secondary actions that dilute it.
-- **Price is always the hero.** On any item card, the price should be the largest, boldest element — never smaller or less prominent than the item name.
-- **Compact over spacious.** This is a tool used quickly, often one-handed, sometimes mid-transaction. Favor information density and speed over generous whitespace.
-- **Instant feedback.** Every scan, search, or confirm action should give immediate visual confirmation (a flash, a checkmark, a color change) — no ambiguity about whether an action registered, especially since it may be used in noisy, busy environments.
-- **Never punish offline use.** Offline mode should look and feel like a normal, fully-supported state — not a degraded "error" mode. A small, calm indicator (not a red banner) is enough.
-
----

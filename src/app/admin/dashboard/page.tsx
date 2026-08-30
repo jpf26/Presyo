@@ -16,11 +16,11 @@ export default function AdminDashboardPage() {
   const currentStore = stores.find((s: StoreRow) => s.id === storeId);
 
   return (
-    <div className="space-y-4 pb-20 md:pb-4">
+    <div className="space-y-6 pb-20 md:pb-4">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="font-headline text-xl">{currentStore?.name ?? "Pick a store"}</h1>
-          <p className="text-sm text-neutral">
+          <h1 className="font-headline text-2xl">{currentStore?.name ?? "Pick a store"}</h1>
+          <p className="text-sm text-on-surface-variant">
             <span className="font-medium text-on-surface">{items.length}</span> items
             <span className="mx-1.5 text-outline-variant">·</span>
             <span className="font-medium text-on-surface">{stores.length}</span> stores
@@ -47,7 +47,7 @@ export default function AdminDashboardPage() {
             </li>
           ))}
           {items.length === 0 && (
-            <li className="px-3 py-8 text-center text-neutral">No items yet. Add one to start.</li>
+            <li className="px-3 py-8 text-center text-on-surface-variant">No items yet. Add one to start.</li>
           )}
         </ul>
       </Card>
