@@ -34,6 +34,7 @@ export function TRPCProvider({ children }: { children: React.ReactNode }) {
           fetch(url, options) {
             return fetch(url, {
               ...options,
+              credentials: "include",
               signal: AbortSignal.timeout(15_000),
             });
           },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
@@ -11,13 +11,31 @@ import { Icon } from "@/components/ui/Icon";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const utils = trpc.useUtils();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const { data: session, isPending: sessionPending } = trpc.auth.me.useQuery();
   const { data: isDemo } = trpc.auth.isDemoMode.useQuery(undefined, { retry: 1 });
 
+  useEffect(() => {
+    if (session?.type === "admin") router.replace("/admin/dashboard");
+  }, [session, router]);
+
   const login = trpc.auth.adminLogin.useMutation({
-    onSuccess: () => router.push("/admin/dashboard"),
+    onSuccess: (loggedIn) => {
+      utils.auth.me.setData(undefined, loggedIn);
+      router.push("/admin/dashboard");
+      router.refresh();
+    },
   });
+
+  if (sessionPending || session?.type === "admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-neutral">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">

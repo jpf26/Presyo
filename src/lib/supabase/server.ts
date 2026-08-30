@@ -6,6 +6,7 @@ import {
   getSupabaseUrl,
   hasSupabaseConfig,
 } from "@/lib/supabase/env";
+import { persistentCookieOptions, SESSION_MAX_AGE_SECONDS } from "@/lib/session-cookie";
 
 export async function createClient() {
   const url = getSupabaseUrl();
@@ -13,8 +14,15 @@ export async function createClient() {
   if (!hasSupabaseConfig() || !url || !anonKey) return null;
 
   const cookieStore = await cookies();
+  const cookieOptions = persistentCookieOptions();
 
   return createServerClient(url, anonKey, {
+    cookieOptions: {
+      path: cookieOptions.path,
+      sameSite: cookieOptions.sameSite,
+      secure: cookieOptions.secure,
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -22,7 +30,11 @@ export async function createClient() {
       setAll(cookiesToSet) {
         try {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
+            cookieStore.set(name, value, {
+              ...cookieOptions,
+              ...options,
+              maxAge: options.maxAge === 0 ? 0 : SESSION_MAX_AGE_SECONDS,
+            }),
           );
         } catch {
           // Server component — ignore

@@ -6,7 +6,6 @@ import { BarcodeScanner } from "@/components/staff/BarcodeScanner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Icon } from "@/components/ui/Icon";
-import { compressImage } from "@/lib/compress-image";
 
 export function AddItemFlow({
   onClose,
@@ -20,7 +19,6 @@ export function AddItemFlow({
     barcode: string;
     name: string;
     basePrice: number;
-    photoUrl: string | null;
   }) => void;
 }) {
   const utils = trpc.useUtils();
@@ -28,8 +26,6 @@ export function AddItemFlow({
   const [manualBarcode, setManualBarcode] = useState("");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const createItem = trpc.items.create.useMutation({
     onSuccess: () => onCreated(),
@@ -48,20 +44,6 @@ export function AddItemFlow({
       // continue to add form
     }
     setBarcode(trimmed);
-  }
-
-  async function handlePhoto(file: File | undefined) {
-    setPhotoError(null);
-    if (!file) {
-      setPhotoUrl(null);
-      return;
-    }
-    try {
-      setPhotoUrl(await compressImage(file));
-    } catch {
-      setPhotoError("Could not read that photo. Try another one.");
-      setPhotoUrl(null);
-    }
   }
 
   return (
@@ -127,7 +109,6 @@ export function AddItemFlow({
                   barcode,
                   name: name.trim(),
                   basePrice,
-                  photoUrl: photoUrl ?? undefined,
                 });
               }}
             >
@@ -147,22 +128,6 @@ export function AddItemFlow({
                 onChange={(e) => setPrice(e.target.value)}
                 required
               />
-
-              <label className="block">
-                <span className="mb-1 block font-label-md text-on-surface">Photo (optional)</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  className="block w-full text-sm text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-secondary-container file:px-3 file:py-2 file:font-medium file:text-on-secondary-container"
-                  onChange={(e) => handlePhoto(e.target.files?.[0])}
-                />
-              </label>
-              {photoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photoUrl} alt="" className="h-24 w-full rounded-lg object-cover" />
-              )}
-              {photoError && <p className="text-sm text-error">{photoError}</p>}
               {createItem.error && (
                 <p className="text-sm text-error">{createItem.error.message}</p>
               )}

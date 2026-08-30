@@ -56,11 +56,6 @@ export function ItemCard({
         {item.barcode}
       </p>
 
-      {item.photoUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.photoUrl} alt={item.name} className="mt-2 h-24 w-full rounded-lg object-cover" />
-      )}
-
       {sellRestockEnabled && item.quantity !== null && (
         <div className="mt-3 flex items-center justify-between border-t border-outline-variant pt-3">
           <div>

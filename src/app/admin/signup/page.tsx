@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
@@ -18,17 +18,31 @@ export default function AdminSignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
+  const { data: session, isPending: sessionPending } = trpc.auth.me.useQuery();
   const { data: isDemo } = trpc.auth.isDemoMode.useQuery(undefined, { retry: 1 });
 
+  useEffect(() => {
+    if (session?.type === "admin") router.replace("/admin/dashboard");
+  }, [session, router]);
+
   const signup = trpc.auth.adminSignup.useMutation({
-    onSuccess: async () => {
-      await utils.auth.me.invalidate();
+    onSuccess: (loggedIn) => {
+      utils.auth.me.setData(undefined, loggedIn);
       router.push("/admin/dashboard");
+      router.refresh();
     },
   });
 
   const mismatch = confirmPassword.length > 0 && password !== confirmPassword;
   const errorMessage = formError ?? (mismatch ? "Passwords do not match" : null) ?? signup.error?.message;
+
+  if (sessionPending || session?.type === "admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-neutral">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">

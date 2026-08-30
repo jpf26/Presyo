@@ -30,7 +30,10 @@ export default function StaffScanPage() {
   const [lastSynced, setLastSynced] = useState<string | null>(null);
   const [flashKey, setFlashKey] = useState(0);
 
-  const { data: session, isLoading } = trpc.auth.me.useQuery();
+  const sessionQuery = trpc.auth.me.useQuery();
+  const session = sessionQuery.data;
+  const sessionPending =
+    sessionQuery.isPending || (sessionQuery.isFetching && session == null);
   const syncCatalog = trpc.catalog.sync.useQuery(undefined, {
     enabled: session?.type === "staff",
     refetchInterval: online ? 60_000 : false,
@@ -51,7 +54,10 @@ export default function StaffScanPage() {
   });
 
   const logout = trpc.auth.staffLogout.useMutation({
-    onSuccess: () => router.push("/staff/login"),
+    onSuccess: () => {
+      utils.auth.me.setData(undefined, null);
+      router.push("/staff/login");
+    },
   });
 
   useEffect(() => {
@@ -67,10 +73,11 @@ export default function StaffScanPage() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && (!session || session.type !== "staff")) {
+    if (sessionPending) return;
+    if (!session || session.type !== "staff") {
       router.replace("/staff/login");
     }
-  }, [session, isLoading, router]);
+  }, [session, sessionPending, router]);
 
   useEffect(() => {
     if (syncCatalog.data) {
@@ -140,7 +147,7 @@ export default function StaffScanPage() {
     return catalog.filter((i) => i.name.toLowerCase().includes(q)).slice(0, 12);
   }, [nameQuery, catalog]);
 
-  if (isLoading || !session || session.type !== "staff") {
+  if (sessionPending || !session || session.type !== "staff") {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-neutral">Loading...</p>
@@ -214,25 +221,28 @@ export default function StaffScanPage() {
         )}
 
         <div className="relative">
-          <Icon
-            name="search"
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
-          />
-          <Input
-            placeholder="Search by name..."
-            className="pl-10"
-            value={nameQuery}
-            onChange={(e) => setNameQuery(e.target.value)}
-          />
-          {nameQuery && (
-            <button
-              className="absolute right-3 top-1/2 -translate-y-1/2"
-              onClick={() => setNameQuery("")}
-            >
-              <Icon name="close" size={16} className="text-outline" />
-            </button>
-          )}
+          <div className="relative">
+            <Icon
+              name="search"
+              size={18}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline"
+            />
+            <Input
+              placeholder="Search by name..."
+              className="pl-10"
+              value={nameQuery}
+              onChange={(e) => setNameQuery(e.target.value)}
+            />
+            {nameQuery && (
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2"
+                onClick={() => setNameQuery("")}
+              >
+                <Icon name="close" size={16} className="text-outline" />
+              </button>
+            )}
+          </div>
           {searchResults.length > 0 && (
             <ul className="elevated absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-outline-variant bg-surface-container-lowest">
               {searchResults.map((r) => (
@@ -254,8 +264,10 @@ export default function StaffScanPage() {
               ))}
             </ul>
           )}
-          {nameQuery.trim() && searchResults.length === 0 && catalog.length > 0 && (
-            <p className="mt-1 text-sm text-on-surface-variant">Nothing matched.</p>
+          {nameQuery.trim() && searchResults.length === 0 && !syncCatalog.isLoading && (
+            <p className="elevated absolute z-20 mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface-variant">
+              Nothing matched.
+            </p>
           )}
         </div>
 

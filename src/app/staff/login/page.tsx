@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { trpc } from "@/lib/trpc/provider";
@@ -16,22 +16,37 @@ export default function StaffLoginPage() {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
 
+  const { data: session, isPending: sessionPending } = trpc.auth.me.useQuery();
   const { data: isDemo } = trpc.auth.isDemoMode.useQuery();
 
+  useEffect(() => {
+    if (session?.type === "staff") router.replace("/staff/scan");
+  }, [session, router]);
+
   const login = trpc.auth.staffLogin.useMutation({
-    onSuccess: async () => {
+    onSuccess: async (loggedIn) => {
+      utils.auth.me.setData(undefined, loggedIn);
       try {
         await utils.catalog.sync.prefetch();
       } catch {
         // Scan page will load the catalog.
       }
       router.push("/staff/scan");
+      router.refresh();
     },
   });
 
   const handlePin = (digit: string) => {
     if (pin.length < 4) setPin((p) => p + digit);
   };
+
+  if (sessionPending || session?.type === "staff") {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p className="text-neutral">Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4">

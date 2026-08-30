@@ -12,10 +12,14 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const isPublicAuthRoute =
     pathname === "/admin/login" || pathname === "/admin/signup";
 
-  const { data: session, isLoading } = trpc.auth.me.useQuery(undefined, {
+  const sessionQuery = trpc.auth.me.useQuery(undefined, {
     enabled: !isPublicAuthRoute,
     retry: 1,
   });
+  const session = sessionQuery.data;
+  const sessionPending =
+    !isPublicAuthRoute &&
+    (sessionQuery.isPending || (sessionQuery.isFetching && session == null));
   const { data: stores, isLoading: storesLoading } = trpc.stores.list.useQuery(undefined, {
     enabled: !isPublicAuthRoute && session?.type === "admin",
     retry: 1,
@@ -23,11 +27,11 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const { storeId, setStoreId } = useSelectedStore();
 
   useEffect(() => {
-    if (isPublicAuthRoute) return;
-    if (!isLoading && (!session || session.type !== "admin")) {
+    if (isPublicAuthRoute || sessionPending) return;
+    if (!session || session.type !== "admin") {
       router.replace("/admin/login");
     }
-  }, [session, isLoading, router, isPublicAuthRoute]);
+  }, [session, sessionPending, router, isPublicAuthRoute]);
 
   useEffect(() => {
     if (stores && stores.length > 0 && !storeId) {
@@ -39,7 +43,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
     return <>{children}</>;
   }
 
-  if (isLoading || storesLoading || !session || session.type !== "admin") {
+  if (sessionPending || storesLoading || !session || session.type !== "admin") {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-neutral">Loading...</p>

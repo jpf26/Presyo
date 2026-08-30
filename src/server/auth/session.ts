@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import type { AdminSession, Session, StaffSession } from "@/types";
 import { demoStore, isDemoMode } from "@/server/db/demo-store";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { persistentCookieOptions } from "@/lib/session-cookie";
 
 const STAFF_SESSION_COOKIE = "staff_session";
 const DEMO_ADMIN_COOKIE = "demo_admin_session";
@@ -21,14 +22,7 @@ export async function getSession(): Promise<Session | null> {
 
   if (isDemoMode()) {
     const demoAdmin = cookieStore.get(DEMO_ADMIN_COOKIE)?.value;
-    if (demoAdmin === "true") {
-      return {
-        type: "admin",
-        userId: "demo-admin",
-        organizationId: demoStore.organization.id,
-        email: demoStore.adminEmail,
-      };
-    }
+    if (demoAdmin === "true") return demoAdminSession();
     return null;
   }
 
@@ -41,28 +35,7 @@ export async function getSession(): Promise<Session | null> {
     } = await withTimeout(Promise.resolve(supabase.auth.getUser()), 8_000);
     if (!user) return null;
 
-    const service = createServiceClient();
-    if (!service) return null;
-
-    const { data: profile } = await withTimeout(
-      Promise.resolve(
-        service
-          .from("admin_profiles")
-          .select("organization_id")
-          .eq("id", user.id)
-          .single(),
-      ) as Promise<{ data: { organization_id: string } | null }>,
-      8_000,
-    );
-
-    if (!profile) return null;
-
-    return {
-      type: "admin",
-      userId: user.id,
-      organizationId: profile.organization_id,
-      email: user.email ?? "",
-    };
+    return loadAdminSession(user.id, user.email ?? "");
   } catch {
     return null;
   }
@@ -84,36 +57,56 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+export function demoAdminSession(): AdminSession {
+  return {
+    type: "admin",
+    userId: "demo-admin",
+    organizationId: demoStore.organization.id,
+    email: demoStore.adminEmail,
+  };
+}
+
+export async function loadAdminSession(
+  userId: string,
+  email: string,
+): Promise<AdminSession | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+
+  const { data: profile } = await service
+    .from("admin_profiles")
+    .select("organization_id")
+    .eq("id", userId)
+    .single();
+
+  if (!profile) return null;
+
+  return {
+    type: "admin",
+    userId,
+    organizationId: profile.organization_id,
+    email,
+  };
+}
+
 export async function setStaffSession(session: StaffSession) {
   const cookieStore = await cookies();
-  cookieStore.set(STAFF_SESSION_COOKIE, JSON.stringify(session), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 12,
-  });
+  cookieStore.set(STAFF_SESSION_COOKIE, JSON.stringify(session), persistentCookieOptions());
 }
 
 export async function clearStaffSession() {
   const cookieStore = await cookies();
-  cookieStore.delete(STAFF_SESSION_COOKIE);
+  cookieStore.set(STAFF_SESSION_COOKIE, "", { ...persistentCookieOptions(), maxAge: 0 });
 }
 
 export async function setDemoAdminSession() {
   const cookieStore = await cookies();
-  cookieStore.set(DEMO_ADMIN_COOKIE, "true", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24,
-  });
+  cookieStore.set(DEMO_ADMIN_COOKIE, "true", persistentCookieOptions());
 }
 
 export async function clearDemoAdminSession() {
   const cookieStore = await cookies();
-  cookieStore.delete(DEMO_ADMIN_COOKIE);
+  cookieStore.set(DEMO_ADMIN_COOKIE, "", { ...persistentCookieOptions(), maxAge: 0 });
 }
 
 export function requireAdmin(session: Session | null): AdminSession {

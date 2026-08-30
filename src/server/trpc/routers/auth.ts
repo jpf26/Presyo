@@ -12,7 +12,10 @@ import {
   setStaffSession,
   clearStaffSession,
   clearDemoAdminSession,
+  demoAdminSession,
+  loadAdminSession,
 } from "@/server/auth/session";
+import type { AdminSession } from "@/types";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { staffNameSchema, sameStaffName } from "@/lib/staff-name";
 
@@ -21,17 +24,16 @@ export const authRouter = router({
 
   adminLogin: publicProcedure
     .input(z.object({ email: z.string().email(), password: z.string() }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input }): Promise<AdminSession> => {
+      await clearStaffSession();
+
       if (isDemoMode()) {
         if (
           input.email === demoStore.adminEmail &&
           input.password === demoStore.adminPassword
         ) {
           await setDemoAdminSession();
-          return {
-            organizationId: demoStore.organization.id,
-            email: demoStore.adminEmail,
-          };
+          return demoAdminSession();
         }
         throw new TRPCError({ code: "UNAUTHORIZED", message: "Wrong email or password" });
       }
@@ -39,14 +41,19 @@ export const authRouter = router({
       const supabase = await createClient();
       if (!supabase) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
 
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: input.email,
         password: input.password,
       });
-      if (error) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: error.message });
+      if (error || !data.user) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: error?.message ?? "Wrong email or password" });
       }
-      return { success: true };
+
+      const session = await loadAdminSession(data.user.id, data.user.email ?? input.email);
+      if (!session) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "No admin profile for this account" });
+      }
+      return session;
     }),
 
   adminSignup: publicProcedure
@@ -122,18 +129,24 @@ export const authRouter = router({
         });
       }
 
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
         email: input.email,
         password: input.password,
       });
-      if (signInError) {
+      if (signInError || !signedIn.user) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
-          message: signInError.message,
+          message: signInError?.message ?? "Account created but sign-in failed",
         });
       }
 
-      return { success: true as const };
+      await clearStaffSession();
+      return {
+        type: "admin" as const,
+        userId: signedIn.user.id,
+        organizationId: org.id,
+        email: signedIn.user.email ?? input.email,
+      };
     }),
 
   adminLogout: publicProcedure.mutation(async () => {
@@ -155,6 +168,7 @@ export const authRouter = router({
     )
     .mutation(async ({ input }) => {
       await demoStore.ensureSeeded();
+      await clearDemoAdminSession();
 
       if (isDemoMode()) {
         const staff = await demoStore.verifyStaffNamePin(input.name, input.pin);
