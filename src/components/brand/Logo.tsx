@@ -61,11 +61,7 @@ export function Logo({
     <div className={cn("flex flex-col items-center gap-3", className)}>
       {mark}
       {wordmark}
-      {tagline && (
-        <p className="font-label-sm uppercase tracking-[0.14em] text-on-surface-variant">
-          Scan. Check. Know.
-        </p>
-      )}
+      {tagline }
     </div>
   );
 }
